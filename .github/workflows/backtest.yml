@@ -26,6 +26,9 @@ jobs:
       - name: Bot strategy with real forecasts
         if: always()
         run: python -u backtest_model.py
+      - name: Walk-forward strategy search
+        if: always()
+        run: python -u optimize.py
       - name: Save report
         if: always()
         run: |
