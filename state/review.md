@@ -1,4 +1,4 @@
-# Bot review (2026-12-13 20:40 UTC)
+# Bot review (2026-12-13 21:56 UTC)
 
 **ledger_live.json**: equity $20.00 (start $20.00)
 - open: 9 positions, $9.97 at risk
@@ -6,7 +6,7 @@
 **ledger_paper.json**: equity $20.00 (start $20.00)
 - open: 5 positions, $9.99 at risk
 
-## Forecast accuracy: 42 settled of 186 predicted markets
+## Forecast accuracy: 42 settled of 330 predicted markets
 - model Brier score:  0.1084
 - market Brier score: 0.0000
 - verdict: model is LESS accurate than the market (-364025.0%)
@@ -20,6 +20,6 @@
 ## Sports (practice)
 **ledger_sports_paper.json**: equity $20.00 (start $20.00)
 - open: 0 positions, $0.00 at risk
-- 18 settled of 56 priced team-markets
-- sharp-book Brier 0.2819 vs Kalshi Brier 0.2830
+- 36 settled of 84 priced team-markets
+- sharp-book Brier 0.2410 vs Kalshi Brier 0.2409
 - average gap between sharp odds and Kalshi: 0.8 points (Kalshi's fee is ~1.75 points at 50 cents)
