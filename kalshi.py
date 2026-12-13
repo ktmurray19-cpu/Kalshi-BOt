@@ -36,7 +36,10 @@ class Kalshi:
 
     @classmethod
     def from_env(cls) -> "Kalshi":
-        return cls(os.environ.get("KALSHI_KEY_ID") or None, os.environ.get("KALSHI_PRIVATE_KEY") or None)
+        # Trim stray spaces/newlines that sneak in when pasting secrets.
+        key_id = (os.environ.get("KALSHI_KEY_ID") or "").strip() or None
+        pem = (os.environ.get("KALSHI_PRIVATE_KEY") or "").strip() or None
+        return cls(key_id, pem)
 
     @property
     def authed(self) -> bool:

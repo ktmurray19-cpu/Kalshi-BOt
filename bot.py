@@ -181,6 +181,7 @@ def run() -> int:
     print(f"[{now:%Y-%m-%d %H:%M}Z] mode={mode}")
     if config.LIVE and not k.authed:
         print("LIVE_TRADING is on but the API key secrets are missing. Nothing done.")
+        print(f"  KALSHI_KEY_ID present: {bool(k.key_id)}   KALSHI_PRIVATE_KEY present: {k.key is not None}")
         return 1
 
     for note in settle(led, k):
