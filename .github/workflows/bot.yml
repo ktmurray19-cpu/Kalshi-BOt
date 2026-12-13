@@ -1,8 +1,9 @@
 name: weather-bot
 
 on:
-  schedule:
-    - cron: "7,37 * * * *"     # every 30 minutes (~1,440 Actions minutes a month)
+  # Schedule is off until the strategy is confirmed. To turn it on, uncomment:
+  # schedule:
+  #   - cron: "7,37 * * * *"   # every 30 minutes (~1,440 Actions minutes a month)
   workflow_dispatch: {}        # "Run workflow" button for a manual run
 
 permissions:

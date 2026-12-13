@@ -67,7 +67,8 @@ class Kalshi:
             wait = config.KALSHI_MIN_INTERVAL - (time.time() - self._last)   # pace calls
             if wait > 0:
                 time.sleep(wait)
-            headers = self._sign(method, path) if auth else {}
+            # Signed requests count against your account's rate limit instead of a shared IP.
+            headers = self._sign(method, path) if (auth or self.authed) else {}
             self._last = time.time()
             r = self.s.request(method, config.KALSHI_BASE + path, params=params, json=body,
                                headers=headers, timeout=20)

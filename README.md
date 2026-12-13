@@ -26,7 +26,7 @@ For each city/day market closing within 36 hours:
 
 ## Running
 
-GitHub Actions runs `bot.py` every 30 minutes (`.github/workflows/bot.yml`), then commits `state/`.
+GitHub Actions runs `bot.py` (`.github/workflows/bot.yml`), then commits `state/`. The 30-minute schedule is commented out for now; use the "Run workflow" button on the Actions tab, or uncomment the schedule to automate it.
 
 - **Paper mode (default):** prices real markets, simulates fills at the ask, and tracks a
   $20 paper ledger in `state/ledger_paper.json`. Needs no API key.
