@@ -32,7 +32,7 @@ jobs:
       - name: Trade
         env:
           KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
-          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
           LIVE_TRADING: ${{ vars.LIVE_TRADING }}
           SPRINT_END_UTC: ${{ vars.SPRINT_END_UTC }}
         run: python -u bot.py
