@@ -179,6 +179,8 @@ def run() -> int:
     led = load_ledger()
     mode = "LIVE" if config.LIVE else "PAPER"
     print(f"[{now:%Y-%m-%d %H:%M}Z] mode={mode}")
+    if config.LIVE:
+        print("  " + key_shape_report())
     if config.LIVE and not k.authed:
         print("LIVE_TRADING is on but the API key secrets are missing. Nothing done.")
         print(f"  KALSHI_KEY_ID present: {bool(k.key_id)}   KALSHI_PRIVATE_KEY present: {k.key is not None}")
@@ -298,6 +300,19 @@ def run() -> int:
     save_ledger(led)
     print(f"  placed {placed} trade(s). equity now ${equity(led):.2f}")
     return 0
+
+
+def key_shape_report() -> str:
+    """Describe the API secrets without revealing them, to debug authentication."""
+    import os, re
+    raw_id = os.environ.get("KALSHI_KEY_ID") or ""
+    pem = (os.environ.get("KALSHI_PRIVATE_KEY") or "").strip()
+    id_lines = [ln for ln in raw_id.splitlines() if ln.strip()]
+    uuid = bool(re.search(r"[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}", raw_id))
+    first = pem.splitlines()[0] if pem else ""
+    kind = re.sub(r"[^A-Z ]", "", first).strip() if first.startswith("-----BEGIN") else "no BEGIN line"
+    return (f"key check: id has {len(id_lines)} non-empty line(s), {len(raw_id.strip())} chars, "
+            f"uuid-shaped={uuid}; private key: {len(pem.splitlines())} lines, header='{kind}'")
 
 
 def trade_row(now, mode, c, sz, count, fee, cost, status, raw) -> dict:
