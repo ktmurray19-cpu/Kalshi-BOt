@@ -1,0 +1,48 @@
+name: weather-bot
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"     # every 30 minutes (~1,440 Actions minutes a month)
+  workflow_dispatch: {}        # "Run workflow" button for a manual run
+
+permissions:
+  contents: write              # lets the run commit state/ back to the repo
+
+concurrency:
+  group: weather-bot
+  cancel-in-progress: false    # never kill a run mid-order
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Trade
+        env:
+          KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY }}
+          LIVE_TRADING: ${{ vars.LIVE_TRADING }}
+        run: python -u bot.py
+
+      - name: Save state
+        if: always()           # record fills even if the run errored afterwards
+        run: |
+          git config user.name "weather-bot"
+          git config user.email "weather-bot@users.noreply.github.com"
+          git add state/
+          if ! git diff --cached --quiet; then
+            git commit -m "bot: state update"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi
