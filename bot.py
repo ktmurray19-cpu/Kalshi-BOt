@@ -15,11 +15,13 @@ from pathlib import Path
 import config
 import model
 from kalshi import Kalshi, KalshiError
+from learn import Learned
 from weather import NWS, climate_day, event_date, station_id
 
 STATE = Path(__file__).parent / "state"
 TRADES = STATE / "trades.csv"
 PREDICTIONS = STATE / "predictions.csv"
+FORECASTS = STATE / "forecasts.csv"
 
 
 def now_utc() -> datetime:
@@ -94,8 +96,10 @@ def settle(led: dict, k: Kalshi) -> list[str]:
 
 
 # --- evaluation ---------------------------------------------------------------
-def evaluate_event(ev: dict, nws: NWS, now: datetime) -> tuple[list[dict], list[dict], str | None]:
-    """Returns (trade candidates, snapshot rows, skip reason)."""
+def evaluate_event(ev: dict, nws: NWS, now: datetime, learned: Learned | None = None,
+                   forecasts: list | None = None) -> tuple[list[dict], list[dict], str | None]:
+    """Returns (trade candidates, snapshot rows, skip reason). Appends one forecast record to `forecasts`."""
+    learned = learned or Learned()
     markets = [m for m in ev.get("markets", []) if m.get("status") == "active"
                and m.get("strike_type") in ("between", "greater", "less")]
     if not markets:
@@ -119,12 +123,15 @@ def evaluate_event(ev: dict, nws: NWS, now: datetime) -> tuple[list[dict], list[
         return [], [], f"weather data error for {sid}: {e}"
     if mu is None and obs is None:
         return [], [], f"no forecast for {sid} {day}"
+    raw_mu = mu
+    if mu is not None:
+        mu += learned.bias(sid)                     # learned station correction to the NWS forecast
     floor = None
     if obs is not None:
         floor = round(obs) - 1                      # readings are rounded; stay conservative
         mu = max(mu if mu is not None else obs, obs + config.OBS_BUMP)
     hours_left = max((end - now).total_seconds() / 3600, 0.0)
-    sigma = model.sigma_for(hours_left)
+    sigma = learned.sigma(hours_left)
     dist = model.temp_distribution(mu, sigma, floor)
 
     rows = []
@@ -141,12 +148,19 @@ def evaluate_event(ev: dict, nws: NWS, now: datetime) -> tuple[list[dict], list[
              "hours_to_close": round(hours_to_close, 1), "q_yes": round(r["q"], 4),
              "yes_bid": r["yes_bid"], "yes_ask": r["yes_ask"], "mid": round(r["mid"], 4)} for r in rows]
 
+    mkt_mean = model.implied_mean(rows)
+    if forecasts is not None:
+        forecasts.append({"ts_utc": now.isoformat(timespec="seconds"), "event": ev["event_ticker"],
+                          "city_key": city_key, "station": sid, "hours_to_close": round(hours_to_close, 2),
+                          "nws_mu": "" if raw_mu is None else round(raw_mu, 2), "mu": round(mu, 2),
+                          "sigma": round(sigma, 2), "obs": "" if obs is None else round(obs, 1),
+                          "mkt_mean": "" if mkt_mean is None else round(mkt_mean, 2)})
+
     # Sanity checks: brackets must cover all outcomes, and the market can't be miles away.
     if ev.get("mutually_exclusive"):
         total = sum(r["q"] for r in rows)
         if not 0.97 <= total <= 1.03:
             return [], snap, f"brackets cover {total:.2f} of the distribution"
-    mkt_mean = model.implied_mean(rows)
     model_mean = sum(k * p for k, p in dist.items())
     if mkt_mean is not None and abs(mkt_mean - model_mean) > config.MAX_MODEL_MARKET_GAP:
         return [], snap, f"model {model_mean:.1f}F vs market {mkt_mean:.1f}F: too far apart"
@@ -161,7 +175,8 @@ def evaluate_event(ev: dict, nws: NWS, now: datetime) -> tuple[list[dict], list[
                 continue
             # Shrink toward the market until the scorecard proves the model is sharper.
             mkt = r["mid"] if side == "yes" else 1.0 - r["mid"]
-            q = config.MODEL_WEIGHT * q_model + (1 - config.MODEL_WEIGHT) * mkt
+            w = learned.model_weight
+            q = w * q_model + (1 - w) * mkt
             edge = q - price - config.FEE_RATE * price * (1 - price)
             if config.MIN_EDGE <= edge <= config.MAX_EDGE:
                 cands.append({"event": ev["event_ticker"], "city_key": city_key, "ticker": m["ticker"], "label": m.get("yes_sub_title", ""),
@@ -217,7 +232,10 @@ def run() -> int:
 
     series = [s for s in k.weather_series()
               if s["ticker"].startswith("KXHIGH") and "°C" not in s.get("title", "")]
-    all_cands, snaps, skipped, event_city = [], [], 0, {}
+    learned = Learned.load()
+    print(f"  learned: model weight {learned.model_weight}, {len(learned.d.get('bias') or {})} station biases, "
+          f"{learned.d.get('graded', 0)} graded forecasts")
+    all_cands, snaps, skipped, event_city, forecasts = [], [], 0, {}, []
     for s in series:
         try:
             events = k.open_events(s["ticker"])
@@ -225,7 +243,7 @@ def run() -> int:
             print(f"  {s['ticker']}: {e}")
             continue
         for ev in events:
-            cands, snap, why = evaluate_event(ev, nws, now)
+            cands, snap, why = evaluate_event(ev, nws, now, learned, forecasts)
             all_cands += cands
             snaps += snap
             for row in snap:
@@ -243,7 +261,9 @@ def run() -> int:
     new_preds = [r for r in snaps if r["ticker"] not in logged]
     for row in new_preds:
         append_csv(PREDICTIONS, row)
-    print(f"  logged {len(new_preds)} new predictions")
+    for row in forecasts:
+        append_csv(FORECASTS, row)
+    print(f"  logged {len(new_preds)} new predictions, {len(forecasts)} city forecasts")
 
     held = {p.get("city_key", p["event"]) for p in led["open"]}
     held |= {event_city.get(e, e) for e in account_events}

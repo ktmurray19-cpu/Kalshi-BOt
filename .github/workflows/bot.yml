@@ -34,6 +34,13 @@ jobs:
       - name: Unit tests
         run: python -m pytest -q
 
+      - name: Learn from settled days
+        continue-on-error: true      # learning must never block trading
+        env:
+          KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
+        run: python -u learn.py
+
       - name: Trade
         env:
           KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
