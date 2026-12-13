@@ -36,12 +36,24 @@ def station_map() -> dict:
 
 
 def get(url, params=None):
-    for i in range(5):
-        r = requests.get(url, params=params, headers={"User-Agent": config.USER_AGENT}, timeout=60)
-        if r.status_code == 200:
-            return r.json()
-        time.sleep(5 * (i + 1))
-    raise RuntimeError(f"{url} -> {r.status_code}: {r.text[:200]}")
+    err = ""
+    for i in range(6):
+        try:
+            r = requests.get(url, params=params, headers={"User-Agent": config.USER_AGENT}, timeout=120)
+            if r.status_code == 200:
+                return r.json()
+            err = f"{r.status_code}: {r.text[:200]}"
+        except requests.RequestException as e:
+            err = str(e)[:200]
+        time.sleep(10 * (i + 1))
+    raise RuntimeError(f"{url} -> {err}")
+
+
+def chunks(start: date, end: date, days: int = 90):
+    while start <= end:
+        stop = min(start + timedelta(days=days - 1), end)
+        yield start.isoformat(), stop.isoformat()
+        start = stop + timedelta(days=1)
 
 
 def main():
@@ -50,6 +62,8 @@ def main():
     out = json.load(open(OUT)) if os.path.exists(OUT) else {}
     for s in series:
         sid = smap.get(s)
+        if s in out and out[s].get("days"):
+            continue
         if not sid:
             print(f"{s}: no station known, skipping")
             continue
@@ -57,35 +71,40 @@ def main():
         days = sorted({event_date(e).isoformat() for e in data if event_date(e)})
         if not days:
             continue
-        st = get(f"{config.NWS_BASE}/stations/{sid}")
+        try:
+            st = get(f"{config.NWS_BASE}/stations/{sid}")
+        except RuntimeError as e:
+            print(f"{s}: {e}")
+            continue
         lon, lat = st["geometry"]["coordinates"][:2]
         tz = ZoneInfo(st["properties"]["timeZone"])
         std = tz.utcoffset(datetime(2026, 1, 15))
-        start = (date.fromisoformat(days[0]) - timedelta(days=2)).isoformat()
-        end = date.fromisoformat(days[-1]).isoformat()
+        start = date.fromisoformat(days[0]) - timedelta(days=2)
+        end = date.fromisoformat(days[-1])
         maxes = defaultdict(dict)
         for model in MODELS:
-            try:
-                j = get(API, {"latitude": lat, "longitude": lon, "hourly": "temperature_2m_previous_day1",
-                              "models": model, "temperature_unit": "fahrenheit", "timezone": "GMT",
-                              "start_date": start, "end_date": end})
-            except RuntimeError as e:
-                print(f"  {s} {model}: {e}")
-                continue
-            h = j.get("hourly") or {}
             per_day = defaultdict(list)
-            for t, v in zip(h.get("time", []), h.get("temperature_2m_previous_day1", [])):
-                if v is None:
+            for a, b in chunks(start, end):
+                try:
+                    j = get(API, {"latitude": lat, "longitude": lon, "hourly": "temperature_2m_previous_day1",
+                                  "models": model, "temperature_unit": "fahrenheit", "timezone": "GMT",
+                                  "start_date": a, "end_date": b})
+                except RuntimeError as e:
+                    print(f"  {s} {model} {a}: {e}")
                     continue
-                local = datetime.fromisoformat(t).replace(tzinfo=timezone.utc) + std   # local standard time
-                per_day[local.date().isoformat()].append(v)
+                h = j.get("hourly") or {}
+                for t, v in zip(h.get("time", []), h.get("temperature_2m_previous_day1", [])):
+                    if v is None:
+                        continue
+                    local = datetime.fromisoformat(t).replace(tzinfo=timezone.utc) + std   # local standard time
+                    per_day[local.date().isoformat()].append(v)
+                time.sleep(1)
             for d, vs in per_day.items():
                 if len(vs) >= 20:
                     maxes[d][model] = round(max(vs), 1)
-            time.sleep(1)
         out[s] = {"station": sid, "days": maxes}
+        json.dump(out, open(OUT, "w"))          # save after every city
         print(f"{s} ({sid}): forecasts for {len(maxes)} days")
-    json.dump(out, open(OUT, "w"))
 
 
 if __name__ == "__main__":

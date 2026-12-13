@@ -9,7 +9,7 @@ permissions:
 jobs:
   backtest:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,12 +18,16 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Day-ahead model forecasts for every city-day (Open-Meteo archive)
+        continue-on-error: true
         run: python -u forecast_hist.py
       - name: Market-only rules
+        if: always()
         run: python -u backtest.py
       - name: Bot strategy with real forecasts
+        if: always()
         run: python -u backtest_model.py
       - name: Save report
+        if: always()
         run: |
           git config user.name "weather-bot"
           git config user.email "weather-bot@users.noreply.github.com"
