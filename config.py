@@ -1,9 +1,15 @@
 """Every number the bot trades on. Change these, not the code."""
 import os
+from datetime import datetime
 
 # --- Mode -------------------------------------------------------------------
 # Real orders only when the GitHub repository variable LIVE_TRADING is "true".
 LIVE = os.environ.get("LIVE_TRADING", "").strip().lower() == "true"
+
+# Stop opening new positions after this time (UTC, ISO format); open ones still settle.
+# Set by the repository variable SPRINT_END_UTC, e.g. 2026-12-15T18:00:00Z. Empty = no end.
+_end = os.environ.get("SPRINT_END_UTC", "").strip()
+SPRINT_END = datetime.fromisoformat(_end.replace("Z", "+00:00")) if _end else None
 
 # --- Money rules ------------------------------------------------------------
 START_BANKROLL = 20.00      # the bot only ever counts $20, whatever the account holds
@@ -33,4 +39,3 @@ KALSHI_BASE = "https://api.elections.kalshi.com/trade-api/v2"
 NWS_BASE = "https://api.weather.gov"
 USER_AGENT = "kalshi-weather-bot/0.1"
 KALSHI_MIN_INTERVAL = 0.6   # seconds between Kalshi calls; their public limit is easy to trip
-SNAPSHOT_UTC_HOUR = 15      # once a day (10am ET) log every market's model vs price

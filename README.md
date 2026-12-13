@@ -26,22 +26,36 @@ For each city/day market closing within 36 hours:
 
 ## Running
 
-GitHub Actions runs `bot.py` (`.github/workflows/bot.yml`), then commits `state/`. The 30-minute schedule is commented out for now; use the "Run workflow" button on the Actions tab, or uncomment the schedule to automate it.
+`.github/workflows/bot.yml` runs `bot.py` every 30 minutes and commits `state/`.
+`.github/workflows/review.yml` scores the forecasts every 6 hours into `state/review.md`.
 
 - **Paper mode (default):** prices real markets, simulates fills at the ask, and tracks a
-  $20 paper ledger in `state/ledger_paper.json`. Needs no API key.
+  $20 paper ledger in `state/ledger_paper.json`.
 - **Live mode:** add the repository **variable** `LIVE_TRADING` = `true`
   (Settings > Secrets and variables > Actions > Variables). Needs these secrets:
   - `KALSHI_KEY_ID`
   - `KALSHI_PRIVATE_KEY` (the whole PEM file, including the BEGIN/END lines)
 
   Live mode uses `state/ledger_live.json`, which starts fresh at $20.
+- **Sprint end:** the variable `SPRINT_END_UTC` (e.g. `2026-12-15T18:00:00Z`) stops new
+  trades after that time. Open positions still settle and get scored.
 
 To stop it, delete the `LIVE_TRADING` variable (back to paper), or disable the workflow
 under Actions.
 
+## How to tell if it works
+
+The ledger balance after 48 hours is mostly luck: too few trades. The real test is
+`state/review.md`, which compares the bot's probability with Kalshi's price on **every**
+market it priced (logged once each in `state/predictions.csv`), once they settle.
+
+- **Brier score:** the average squared error of a forecast; lower is better. If the
+  model's score beats the market's over 100+ markets, there is an edge worth scaling.
+- **Temperature calibration:** whether the assumed forecast error (sigma) matches reality.
+  If the spread is above 1, the model is overconfident and sees edges that are not there.
+
 ## Files
 
 - `state/trades.csv`: every order, with the model's probability, edge and inputs
-- `state/snapshots.csv`: once a day at 15:00 UTC, the model vs the price on every market
-- `review.py`: P&L, and whether `sigma` is calibrated against actual settled highs
+- `state/predictions.csv`: the model vs the price for every market, logged once each
+- `state/review.md`: the scorecard

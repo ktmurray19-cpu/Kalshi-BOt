@@ -19,7 +19,7 @@ from weather import NWS, climate_day, event_date, station_id
 
 STATE = Path(__file__).parent / "state"
 TRADES = STATE / "trades.csv"
-SNAPSHOTS = STATE / "snapshots.csv"
+PREDICTIONS = STATE / "predictions.csv"
 
 
 def now_utc() -> datetime:
@@ -104,6 +104,7 @@ def evaluate_event(ev: dict, nws: NWS, now: datetime) -> tuple[list[dict], list[
     sid = station_id(markets[0].get("rules_primary", ""))
     if not day or not sid:
         return [], [], "could not parse date/station"
+    city_key = f"{sid}-{day.isoformat()}"
     close = min(datetime.fromisoformat(m["close_time"].replace("Z", "+00:00")) for m in markets)
     hours_to_close = (close - now).total_seconds() / 3600
     if not (config.MIN_HOURS_TO_CLOSE <= hours_to_close <= config.MAX_HOURS_TO_CLOSE):
@@ -134,10 +135,11 @@ def evaluate_event(ev: dict, nws: NWS, now: datetime) -> tuple[list[dict], list[
                      "strike_type": m["strike_type"], "floor_strike": m.get("floor_strike"),
                      "cap_strike": m.get("cap_strike")})
 
-    snap = [{"ts_utc": now.isoformat(timespec="seconds"), "event": ev["event_ticker"], "ticker": r["m"]["ticker"],
-             "label": r["m"].get("yes_sub_title", ""), "station": sid, "mu": round(mu, 2), "sigma": round(sigma, 2),
-             "obs_floor": floor if floor is not None else "", "q_yes": round(r["q"], 4),
-             "yes_bid": r["yes_bid"], "yes_ask": r["yes_ask"]} for r in rows]
+    snap = [{"ts_utc": now.isoformat(timespec="seconds"), "event": ev["event_ticker"], "city_key": city_key,
+             "ticker": r["m"]["ticker"], "label": r["m"].get("yes_sub_title", ""), "station": sid,
+             "mu": round(mu, 2), "sigma": round(sigma, 2), "obs_floor": floor if floor is not None else "",
+             "hours_to_close": round(hours_to_close, 1), "q_yes": round(r["q"], 4),
+             "yes_bid": r["yes_bid"], "yes_ask": r["yes_ask"], "mid": round(r["mid"], 4)} for r in rows]
 
     # Sanity checks: brackets must cover all outcomes, and the market can't be miles away.
     if ev.get("mutually_exclusive"):
@@ -159,7 +161,7 @@ def evaluate_event(ev: dict, nws: NWS, now: datetime) -> tuple[list[dict], list[
                 continue
             edge = q - price - config.FEE_RATE * price * (1 - price)
             if edge >= config.MIN_EDGE:
-                cands.append({"event": ev["event_ticker"], "ticker": m["ticker"], "label": m.get("yes_sub_title", ""),
+                cands.append({"event": ev["event_ticker"], "city_key": city_key, "ticker": m["ticker"], "label": m.get("yes_sub_title", ""),
                               "side": side, "price": round(price, 4), "size": size, "q": q, "edge": edge,
                               "mu": round(mu, 2), "sigma": round(sigma, 2), "floor": floor,
                               "hours_to_close": round(hours_to_close, 1)})
@@ -192,6 +194,11 @@ def run() -> int:
         print(f"  HALTED: equity ${eq:.2f} is under ${config.HALT_EQUITY:.2f}. No new trades, ever, until a human resets.")
         return 0
 
+    if config.SPRINT_END and now >= config.SPRINT_END:
+        print(f"  sprint ended {config.SPRINT_END:%Y-%m-%d %H:%MZ}: settling only, no new trades")
+        save_ledger(led)
+        return 0
+
     account_events = set()
     account_cash = None
     if config.LIVE:
@@ -204,7 +211,7 @@ def run() -> int:
 
     series = [s for s in k.weather_series()
               if s["ticker"].startswith("KXHIGH") and "°C" not in s.get("title", "")]
-    all_cands, snaps, skipped = [], [], 0
+    all_cands, snaps, skipped, event_city = [], [], 0, {}
     for s in series:
         try:
             events = k.open_events(s["ticker"])
@@ -215,19 +222,28 @@ def run() -> int:
             cands, snap, why = evaluate_event(ev, nws, now)
             all_cands += cands
             snaps += snap
+            for row in snap:
+                event_city[row["event"]] = row["city_key"]
             if why:
                 skipped += 1
     print(f"  scanned {len(series)} cities, {len(snaps)} markets priced, {skipped} city-days skipped, "
           f"{len(all_cands)} candidates with >= {config.MIN_EDGE:.2f} edge")
 
-    if now.hour == config.SNAPSHOT_UTC_HOUR and now.minute < 30:
-        for row in snaps:
-            append_csv(SNAPSHOTS, row)
+    # Proof log: the model's probability for every market, recorded once (first time priced).
+    logged = set()
+    if PREDICTIONS.exists():
+        with PREDICTIONS.open() as fh:
+            logged = {r["ticker"] for r in csv.DictReader(fh)}
+    new_preds = [r for r in snaps if r["ticker"] not in logged]
+    for row in new_preds:
+        append_csv(PREDICTIONS, row)
+    print(f"  logged {len(new_preds)} new predictions")
 
-    held_events = {p["event"] for p in led["open"]} | account_events
+    held = {p.get("city_key", p["event"]) for p in led["open"]}
+    held |= {event_city.get(e, e) for e in account_events}
     placed = 0
     for c in sorted(all_cands, key=lambda c: c["edge"], reverse=True):
-        if c["event"] in held_events:
+        if c["city_key"] in held or c["event"] in account_events:
             continue                                  # one entry per city/day, never add to it
         eq = equity(led)
         open_cost = sum(p["cost"] for p in led["open"])
@@ -262,6 +278,7 @@ def run() -> int:
             account_cash -= cost
 
         pos = {"opened_utc": now.isoformat(timespec="seconds"), "mode": mode, "event": c["event"],
+               "city_key": c["city_key"],
                "ticker": c["ticker"], "label": c["label"], "side": c["side"], "count": count,
                "price": c["price"], "fee": fee, "cost": cost, "q": round(c["q"], 4),
                "edge": round(sz.edge, 4), "mu": c["mu"], "sigma": c["sigma"]}
@@ -269,7 +286,7 @@ def run() -> int:
         led["cash"] = round(led["cash"] - cost, 4)
         save_ledger(led)                              # write immediately: never lose a live fill
         append_csv(TRADES, trade_row(now, mode, c, sz, count, fee, cost, status, raw))
-        held_events.add(c["event"])
+        held.add(c["city_key"])
         placed += 1
         print(f"  {status.upper()}: {c['side'].upper()} {c['ticker']} ({c['label']}) x{count} @ {c['price']:.2f} "
               f"cost ${cost:.2f}  model {c['q']:.0%}  edge {sz.edge:+.3f}  mu {c['mu']}F sd {c['sigma']}")

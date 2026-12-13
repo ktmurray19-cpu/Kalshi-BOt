@@ -1,9 +1,8 @@
 name: weather-bot
 
 on:
-  # Schedule is off until the strategy is confirmed. To turn it on, uncomment:
-  # schedule:
-  #   - cron: "7,37 * * * *"   # every 30 minutes (~1,440 Actions minutes a month)
+  schedule:
+    - cron: "7,37 * * * *"     # every 30 minutes
   workflow_dispatch: {}        # "Run workflow" button for a manual run
 
 permissions:
@@ -35,6 +34,7 @@ jobs:
           KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY }}
           LIVE_TRADING: ${{ vars.LIVE_TRADING }}
+          SPRINT_END_UTC: ${{ vars.SPRINT_END_UTC }}
         run: python -u bot.py
 
       - name: Save state

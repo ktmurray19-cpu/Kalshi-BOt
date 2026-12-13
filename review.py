@@ -1,86 +1,120 @@
-"""Daily review: how is the bot doing, and is the weather model calibrated?
+"""Proof scorecard. Answers one question: does the model forecast better than Kalshi's prices?
 
-python review.py            -> prints a report (also used by the daily Claude check-in)
+Writes state/review.md (and prints it). Run by the review workflow every 6 hours.
+
+Brier score = mean of (probability - outcome)^2 over settled markets. Lower is better.
+The model "works" if its Brier score beats the market's, on enough markets to matter.
 """
 import csv
 import json
 import math
 import statistics
+from datetime import datetime, timezone
 from pathlib import Path
 
-import config
 from kalshi import Kalshi
 
 STATE = Path(__file__).parent / "state"
 
 
-def ledger_report(name: str) -> None:
+def load_predictions() -> list[dict]:
+    p = STATE / "predictions.csv"
+    if not p.exists():
+        return []
+    with p.open() as fh:
+        return list(csv.DictReader(fh))
+
+
+def settled_results(k: Kalshi, events: set[str]) -> tuple[dict, dict]:
+    """ticker -> 1/0 outcome, and event -> actual high (deg F)."""
+    outcome, actual = {}, {}
+    for ev in sorted(events):
+        try:
+            markets = k.event(ev).get("markets", [])
+        except Exception:
+            continue
+        for m in markets:
+            if m.get("result") in ("yes", "no"):
+                outcome[m["ticker"]] = 1.0 if m["result"] == "yes" else 0.0
+                try:
+                    actual[ev] = float(m.get("expiration_value"))
+                except (TypeError, ValueError):
+                    pass
+    return outcome, actual
+
+
+def ledger_lines(name: str) -> list[str]:
     p = STATE / name
     if not p.exists():
-        return
+        return []
     led = json.loads(p.read_text())
     closed, open_ = led["closed"], led["open"]
     eq = led["cash"] + sum(x["cost"] for x in open_)
-    print(f"== {name}: equity ${eq:.2f} (started ${led['start_bankroll']:.2f})"
-          f"{'  HALTED' if led.get('halted') else ''}")
-    print(f"   open {len(open_)} (${sum(x['cost'] for x in open_):.2f} at risk), closed {len(closed)}")
+    out = [f"**{name}**: equity ${eq:.2f} (start ${led['start_bankroll']:.2f})"
+           + ("  **HALTED**" if led.get("halted") else ""),
+           f"- open: {len(open_)} positions, ${sum(x['cost'] for x in open_):.2f} at risk"]
     if closed:
         wins = sum(1 for x in closed if x["pnl"] > 0)
         pnl = sum(x["pnl"] for x in closed)
-        exp = sum(x["q"] * x["count"] - x["cost"] for x in closed)
-        brier = statistics.mean((x["q"] - (1.0 if x["pnl"] > 0 else 0.0)) ** 2 for x in closed)
-        print(f"   won {wins}/{len(closed)}  realised P&L ${pnl:+.2f}  (model expected ${exp:+.2f})  Brier {brier:.3f}")
+        out.append(f"- closed: {len(closed)} trades, won {wins}, realised P&L ${pnl:+.2f}")
+    return out
 
 
-def calibration() -> None:
-    """Compare each snapshot's forecast (mu, sigma) to the actual settled high."""
-    p = STATE / "snapshots.csv"
-    if not p.exists():
-        print("== calibration: no snapshots yet (taken once a day at 15:00 UTC)")
-        return
-    seen = {}
-    with p.open() as fh:
-        for r in csv.DictReader(fh):
-            seen[(r["event"], r["ts_utc"][:10])] = (float(r["mu"]), float(r["sigma"]))
-    k = Kalshi()
+def main() -> str:
+    now = datetime.now(timezone.utc)
+    lines = [f"# Bot review ({now:%Y-%m-%d %H:%M} UTC)", ""]
+    for name in ("ledger_live.json", "ledger_paper.json"):
+        ll = ledger_lines(name)
+        if ll:
+            lines += ll + [""]
+
+    preds = load_predictions()
+    if not preds:
+        lines.append("No predictions logged yet.")
+        return "\n".join(lines)
+
+    k = Kalshi.from_env()
+    outcome, actual = settled_results(k, {r["event"] for r in preds})
+    scored = [r for r in preds if r["ticker"] in outcome]
+    lines.append(f"## Forecast accuracy: {len(scored)} settled of {len(preds)} predicted markets")
+    if len(scored) < 30:
+        lines.append(f"Too few settled markets to judge yet (need 30+, ideally 100+).")
+    if scored:
+        model_b = statistics.mean((float(r["q_yes"]) - outcome[r["ticker"]]) ** 2 for r in scored)
+        mkt_b = statistics.mean((float(r["mid"]) - outcome[r["ticker"]]) ** 2 for r in scored)
+        lines += [f"- model Brier score:  {model_b:.4f}",
+                  f"- market Brier score: {mkt_b:.4f}",
+                  f"- verdict: model is {'MORE' if model_b < mkt_b else 'LESS'} accurate than the market"
+                  f" ({(mkt_b - model_b) / mkt_b * 100:+.1f}%)" if mkt_b > 0 else "- verdict: n/a"]
+
+        # Where the model disagreed with the market by 10+ points: who was right?
+        big = [r for r in scored if abs(float(r["q_yes"]) - float(r["mid"])) >= 0.10]
+        if big:
+            model_right = sum(1 for r in big
+                              if abs(float(r["q_yes"]) - outcome[r["ticker"]])
+                              < abs(float(r["mid"]) - outcome[r["ticker"]]))
+            lines.append(f"- big disagreements (10+ points): {len(big)}, model closer on {model_right}")
+
+    # Forecast-error calibration, one row per city/day.
+    per_event = {}
+    for r in preds:
+        per_event.setdefault(r["event"], (float(r["mu"]), float(r["sigma"])))
     zs, errs = [], []
-    actual_cache = {}
-    for (event, _), (mu, sigma) in seen.items():
-        if event not in actual_cache:
-            try:
-                ms = k.event(event).get("markets", [])
-            except Exception:
-                actual_cache[event] = None
-                continue
-            vals = {m.get("expiration_value") for m in ms if m.get("result") in ("yes", "no")}
-            vals.discard("")
-            vals.discard(None)
-            actual_cache[event] = float(vals.pop()) if len(vals) == 1 else None
-        actual = actual_cache[event]
-        if actual is None:
-            continue
-        errs.append(actual - mu)
-        zs.append((actual - mu) / sigma)
-    if len(zs) < 5:
-        print(f"== calibration: only {len(zs)} settled forecasts so far; need more before tuning")
-        return
-    bias = statistics.mean(errs)
-    zsd = statistics.pstdev(zs)
-    within1 = sum(1 for z in zs if abs(z) <= 1) / len(zs)
-    print(f"== calibration over {len(zs)} settled city-days")
-    print(f"   bias (actual - forecast): {bias:+.2f}F")
-    print(f"   z-score spread: {zsd:.2f} (1.00 = sigma is right; >1 = model overconfident)")
-    print(f"   within 1 sigma: {within1:.0%} (a calibrated model gets ~68%)")
-    if zsd > 1.2:
-        print("   -> raise SIGMA_BASE / SIGMA_PER_HOUR in config.py")
-    elif zsd < 0.8:
-        print("   -> sigma is too wide; the model is underconfident")
-    if abs(bias) > 1.0 and len(zs) >= 20:
-        print(f"   -> consider adding a {bias:+.1f}F bias correction")
+    for ev, (mu, sigma) in per_event.items():
+        if ev in actual:
+            errs.append(actual[ev] - mu)
+            zs.append((actual[ev] - mu) / sigma)
+    if len(zs) >= 5:
+        within = sum(1 for z in zs if abs(z) <= 1) / len(zs)
+        lines += ["", f"## Temperature model over {len(zs)} settled city-days",
+                  f"- bias (actual - forecast): {statistics.mean(errs):+.2f}F",
+                  f"- error spread vs assumed sigma: {statistics.pstdev(zs):.2f} (1.00 = right, >1 = overconfident)",
+                  f"- within 1 sigma: {within:.0%} (calibrated = ~68%)"]
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
-    print(f"mode setting: {'LIVE' if config.LIVE else 'PAPER'}")
-    ledger_report("ledger_paper.json")
-    ledger_report("ledger_live.json")
-    calibration()
+    report = main()
+    STATE.mkdir(exist_ok=True)
+    (STATE / "review.md").write_text(report + "\n")
+    print(report)

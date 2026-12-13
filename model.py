@@ -105,6 +105,8 @@ def implied_mean(markets: list[dict]) -> float | None:
     """Rough market-implied expected high, from bracket midpoints. Used only as a sanity check."""
     pts, ws = [], []
     for m in markets:
+        if m["yes_ask"] - m["yes_bid"] > 0.5:   # no real quotes on this bracket
+            continue
         mid = m["mid"]
         st = m["strike_type"]
         if st == "between":
