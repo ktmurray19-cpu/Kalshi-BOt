@@ -34,6 +34,7 @@ jobs:
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
           SINCE: ${{ inputs.since }}
           BUDGET_MIN: "270"
+          KALSHI_MIN_INTERVAL: "0.12"
         run: python -u collect.py ${{ inputs.series }}
       - name: Backtest
         if: always()

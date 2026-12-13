@@ -59,20 +59,31 @@ def slim(m: dict) -> dict:
     }
 
 
+def parse(cs):
+    rows = []
+    for c in cs or []:
+        bid = f_or((c.get("yes_bid") or {}).get("close_dollars"), None)
+        ask = f_or((c.get("yes_ask") or {}).get("close_dollars"), None)
+        last = f_or((c.get("price") or {}).get("close_dollars"), None)
+        rows.append([c["end_period_ts"], bid, ask, last, f_or(c.get("volume_fp"), 0.0)])
+    return rows
+
+
 def candles(k: Kalshi, series: str, event: str, ms: list[dict]) -> dict:
     start = min(ts(m["open_time"]) for m in ms) - 3600
     end = max(ts(m["close_time"]) for m in ms) + 3600
-    d = k._req("GET", f"/series/{series}/events/{event}/candlesticks",
-               params={"start_ts": start, "end_ts": end, "period_interval": 60})
-    out = {}
-    for tk, cs in zip(d.get("market_tickers") or [], d.get("market_candlesticks") or []):
-        rows = []
-        for c in cs or []:
-            bid = f_or((c.get("yes_bid") or {}).get("close_dollars"), None)
-            ask = f_or((c.get("yes_ask") or {}).get("close_dollars"), None)
-            last = f_or((c.get("price") or {}).get("close_dollars"), None)
-            rows.append([c["end_period_ts"], bid, ask, last, f_or(c.get("volume_fp"), 0.0)])
-        out[tk] = rows
+    q = {"start_ts": start, "end_ts": end, "period_interval": 60}
+    d = k._req("GET", f"/series/{series}/events/{event}/candlesticks", params=q)
+    out = {tk: parse(cs) for tk, cs in zip(d.get("market_tickers") or [], d.get("market_candlesticks") or [])}
+    if any(out.values()):
+        return out
+    # Markets settled before Kalshi's archive cutoff are served one at a time from /historical.
+    for m in ms:
+        try:
+            h = k._req("GET", f"/historical/markets/{m['ticker']}/candlesticks", params=q)
+            out[m["ticker"]] = parse(h.get("candlesticks"))
+        except KalshiError:
+            out[m["ticker"]] = []
     return out
 
 
@@ -81,7 +92,7 @@ def main():
     k = Kalshi.from_env()
     only = sys.argv[1:]
     series = [s["ticker"] for s in k.weather_series()]
-    series = [s for s in series if not only or s in only]
+    series = [s for s in series if s in only] if only else [s for s in series if s.startswith("KXHIGH")]
     print(f"{len(series)} series since {SINCE.date()}, signed={k.authed}")
     for s in series:
         path = f"{OUT}/{s}.json.gz"
@@ -90,7 +101,9 @@ def main():
         by_event: dict[str, list] = {}
         for m in ms:
             by_event.setdefault(m["event_ticker"], []).append(m)
-        todo = sorted((e for e in by_event if e not in data), reverse=True)
+        newest = {e: max(ts(m["close_time"]) for m in v) for e, v in by_event.items()}
+        done = {e for e, v in data.items() if any(v["candles"].values())}
+        todo = sorted((e for e in by_event if e not in done), key=lambda e: -newest[e])
         print(f"{s}: {len(ms)} markets, {len(by_event)} events, {len(todo)} to fetch")
         empty_run = 0
         for i, e in enumerate(todo):

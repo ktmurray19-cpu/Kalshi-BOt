@@ -54,4 +54,4 @@ KALSHI_BASE = "https://api.elections.kalshi.com/trade-api/v2"
 NWS_BASE = "https://api.weather.gov"
 ODDS_BASE = "https://api.the-odds-api.com/v4"
 USER_AGENT = "kalshi-weather-bot/0.1"
-KALSHI_MIN_INTERVAL = 0.6   # seconds between Kalshi calls; their public limit is easy to trip
+KALSHI_MIN_INTERVAL = float(os.environ.get("KALSHI_MIN_INTERVAL", "0.6"))   # seconds between Kalshi calls; their public limit is easy to trip
