@@ -80,11 +80,13 @@ class Sizing:
     kelly_full: float
 
 
-def size_order(q: float, price: float, bankroll: float, room: float, ask_size: float) -> Sizing | None:
+def size_order(q: float, price: float, bankroll: float, room: float, ask_size: float,
+               min_edge: float | None = None) -> Sizing | None:
     """Quarter-Kelly size, capped by `room` dollars and visible liquidity.
 
     Returns None when no whole contract clears the minimum edge after fees.
     """
+    min_edge = config.MIN_EDGE if min_edge is None else min_edge
     # First pass: per-contract fee before rounding.
     approx_eff = price + config.FEE_RATE * price * (1.0 - price)
     f_full = kelly_fraction(q, approx_eff)
@@ -95,7 +97,7 @@ def size_order(q: float, price: float, bankroll: float, room: float, ask_size: f
         cost = price * count + fee
         eff = cost / count
         edge = q - eff
-        if edge >= config.MIN_EDGE and cost <= room + 1e-9:
+        if edge >= min_edge and cost <= room + 1e-9:
             return Sizing(count, fee, round(cost, 4), edge, f_full)
         count -= 1
     return None

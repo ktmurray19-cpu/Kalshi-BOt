@@ -59,3 +59,18 @@ market it priced (logged once each in `state/predictions.csv`), once they settle
 - `state/trades.csv`: every order, with the model's probability, edge and inputs
 - `state/predictions.csv`: the model vs the price for every market, logged once each
 - `state/review.md`: the scorecard
+
+## Sports (practice mode)
+
+`sports.py` never places real orders. Three times a day it pulls moneyline odds from sharp
+books (Pinnacle, then Betfair's exchange) through The Odds API, removes the bookmaker margin
+to get fair win probabilities, and compares them with Kalshi's NFL, NBA, NHL and college
+basketball game markets.
+
+- Needs the secret `ODDS_API_KEY` (free key from the-odds-api.com; about 360 of the 500
+  free monthly credits used).
+- Paper-buys when Kalshi's ask is 3+ cents under fair after fees, with the same Kelly and
+  dollar limits as weather, in `state/ledger_sports_paper.json`.
+- Logs every comparison to `state/sports_predictions.csv`; `review.py` scores sharp odds
+  vs Kalshi prices once games settle.
+- To fetch odds right away: Actions > weather-bot > Run workflow > tick "force_odds".

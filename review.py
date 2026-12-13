@@ -69,11 +69,12 @@ def main() -> str:
             lines += ll + [""]
 
     preds = load_predictions()
+    k = Kalshi.from_env()
     if not preds:
         lines.append("No predictions logged yet.")
+        lines += sports_section(k)
         return "\n".join(lines)
 
-    k = Kalshi.from_env()
     outcome, actual = settled_results(k, {r["event"] for r in preds})
     # Ignore predictions made in a market's last 6 hours: by then the answer is mostly known.
     preds = [r for r in preds if float(r.get("hours_to_close") or 99) >= 6]
@@ -112,7 +113,34 @@ def main() -> str:
                   f"- bias (actual - forecast): {statistics.mean(errs):+.2f}F",
                   f"- error spread vs assumed sigma: {statistics.pstdev(zs):.2f} (1.00 = right, >1 = overconfident)",
                   f"- within 1 sigma: {within:.0%} (calibrated = ~68%)"]
+    lines += sports_section(k)
     return "\n".join(lines)
+
+
+def sports_section(k: Kalshi) -> list[str]:
+    """Sharp-book fair odds vs Kalshi, using the last snapshot before each game."""
+    p = STATE / "sports_predictions.csv"
+    out = ["", "## Sports (practice)"]
+    out += ledger_lines("ledger_sports_paper.json")
+    if not p.exists():
+        return out + ["No sports prices logged yet."]
+    with p.open() as fh:
+        rows = list(csv.DictReader(fh))
+    last = {}
+    for r in rows:
+        if r["ts_utc"] < r["commence_utc"].replace("Z", "+00:00"):
+            last[r["ticker"]] = r                     # rows are in time order: keep the latest
+    outcome, _ = settled_results(k, {r["event"] for r in last.values()})
+    scored = [r for r in last.values() if r["ticker"] in outcome]
+    out.append(f"- {len(scored)} settled of {len(last)} priced team-markets")
+    if scored:
+        sharp = statistics.mean((float(r["fair_q"]) - outcome[r["ticker"]]) ** 2 for r in scored)
+        kal = statistics.mean((float(r["mid"]) - outcome[r["ticker"]]) ** 2 for r in scored)
+        gap = statistics.mean(abs(float(r["fair_q"]) - float(r["mid"])) for r in last.values())
+        out += [f"- sharp-book Brier {sharp:.4f} vs Kalshi Brier {kal:.4f}",
+                f"- average gap between sharp odds and Kalshi: {gap * 100:.1f} points"
+                f" (Kalshi's fee is ~1.75 points at 50 cents)"]
+    return out
 
 
 if __name__ == "__main__":

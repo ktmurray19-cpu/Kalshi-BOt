@@ -36,8 +36,22 @@ SIGMA_PER_HOUR = 0.05
 SIGMA_MIN, SIGMA_MAX = 1.2, 4.5
 OBS_BUMP = 1.0              # true daily max tends to beat the hourly readings by ~1 deg
 
+# --- Sports (practice mode only: never places real orders) -----------------
+# Kalshi game series -> The Odds API sport key.
+SPORTS = {
+    "KXNFLGAME": "americanfootball_nfl",
+    "KXNBAGAME": "basketball_nba",
+    "KXNHLGAME": "icehockey_nhl",
+    "KXNCAAMBGAME": "basketball_ncaab",
+}
+ODDS_BOOKMAKERS = "pinnacle,betfair_ex_eu"   # sharp books; one request = 1 credit per sport
+ODDS_FETCH_HOURS_UTC = (15, 21, 0)           # 10am, 4pm, 7pm ET: ~360 credits/month of the free 500
+SPORTS_MIN_EDGE = 0.03                       # cents of edge per contract after fees
+SPORTS_MAX_GAP = 0.15                        # bigger gap than this = probably a team mismatch, skip
+
 # --- Plumbing ---------------------------------------------------------------
 KALSHI_BASE = "https://api.elections.kalshi.com/trade-api/v2"
 NWS_BASE = "https://api.weather.gov"
+ODDS_BASE = "https://api.the-odds-api.com/v4"
 USER_AGENT = "kalshi-weather-bot/0.1"
 KALSHI_MIN_INTERVAL = 0.6   # seconds between Kalshi calls; their public limit is easy to trip
