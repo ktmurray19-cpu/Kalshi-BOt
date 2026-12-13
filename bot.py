@@ -156,11 +156,14 @@ def evaluate_event(ev: dict, nws: NWS, now: datetime) -> tuple[list[dict], list[
         m = r["m"]
         sides = [("yes", r["yes_ask"], f(m.get("yes_ask_size_fp")), r["q"]),
                  ("no", 1.0 - r["yes_bid"] if r["yes_bid"] > 0 else 1.0, f(m.get("yes_bid_size_fp")), 1.0 - r["q"])]
-        for side, price, size, q in sides:
+        for side, price, size, q_model in sides:
             if not (config.PRICE_MIN <= price <= config.PRICE_MAX) or size < 1:
                 continue
+            # Shrink toward the market until the scorecard proves the model is sharper.
+            mkt = r["mid"] if side == "yes" else 1.0 - r["mid"]
+            q = config.MODEL_WEIGHT * q_model + (1 - config.MODEL_WEIGHT) * mkt
             edge = q - price - config.FEE_RATE * price * (1 - price)
-            if edge >= config.MIN_EDGE:
+            if config.MIN_EDGE <= edge <= config.MAX_EDGE:
                 cands.append({"event": ev["event_ticker"], "city_key": city_key, "ticker": m["ticker"], "label": m.get("yes_sub_title", ""),
                               "side": side, "price": round(price, 4), "size": size, "q": q, "edge": edge,
                               "mu": round(mu, 2), "sigma": round(sigma, 2), "floor": floor,

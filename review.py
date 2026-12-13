@@ -75,6 +75,8 @@ def main() -> str:
 
     k = Kalshi.from_env()
     outcome, actual = settled_results(k, {r["event"] for r in preds})
+    # Ignore predictions made in a market's last 6 hours: by then the answer is mostly known.
+    preds = [r for r in preds if float(r.get("hours_to_close") or 99) >= 6]
     scored = [r for r in preds if r["ticker"] in outcome]
     lines.append(f"## Forecast accuracy: {len(scored)} settled of {len(preds)} predicted markets")
     if len(scored) < 30:

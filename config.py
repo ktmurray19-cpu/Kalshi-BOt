@@ -18,6 +18,8 @@ MAX_PER_EVENT = 4.00        # max dollars in any one city/day
 MAX_EXPOSURE_FRAC = 0.50    # max share of equity tied up in open positions
 KELLY_FRACTION = 0.25       # quarter Kelly
 MIN_EDGE = 0.05             # need >= 5 cents of edge per contract after fees
+MODEL_WEIGHT = 0.5          # trade on 50% model + 50% market price until the model is proven
+MAX_EDGE = 0.30             # a bigger "edge" on a liquid market is treated as a model error
 PRICE_MIN, PRICE_MAX = 0.05, 0.95   # skip longshots and near-certainties
 FEE_RATE = 0.07             # Kalshi quadratic fee: 0.07 * C * P * (1 - P)
 
