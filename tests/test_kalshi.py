@@ -3,7 +3,7 @@ import base64
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from kalshi import Kalshi
+from kalshi import Kalshi, clean_key_id
 
 
 def _pem_pair():
@@ -37,3 +37,12 @@ def test_buy_no_is_an_ask_on_the_yes_leg(monkeypatch):
     assert b["time_in_force"] == "immediate_or_cancel"
     k.buy("KXHIGHNY-26DEC13-B55.5", "yes", 2, 0.35)
     assert sent["body"]["side"] == "bid" and sent["body"]["price"] == "0.35"
+
+
+def test_clean_key_id_handles_messy_pastes():
+    uid = "a1b2c3d4-5678-90ab-cdef-1234567890ab"
+    assert clean_key_id(uid) == uid
+    assert clean_key_id(f"  {uid}\r\n") == uid
+    assert clean_key_id(f"Key ID:\n{uid}\n") == uid
+    assert clean_key_id("plain-key\nsecond line") == "plain-key"
+    assert clean_key_id("   ") is None

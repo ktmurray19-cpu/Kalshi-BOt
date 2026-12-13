@@ -1,6 +1,7 @@
 """Minimal Kalshi REST client: public market data plus signed portfolio calls."""
 import base64
 import os
+import re
 import time
 import uuid
 
@@ -16,6 +17,19 @@ API_PREFIX = "/trade-api/v2"
 
 class KalshiError(Exception):
     pass
+
+
+_UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
+
+def clean_key_id(raw: str) -> str | None:
+    """Kalshi key IDs are UUIDs. Pull one out of whatever was pasted (labels, extra lines);
+    otherwise fall back to the first non-empty line."""
+    m = _UUID.search(raw)
+    if m:
+        return m.group(0)
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    return lines[0] if lines else None
 
 
 def f_or(x, default: float) -> float:
@@ -37,7 +51,7 @@ class Kalshi:
     @classmethod
     def from_env(cls) -> "Kalshi":
         # Trim stray spaces/newlines that sneak in when pasting secrets.
-        key_id = (os.environ.get("KALSHI_KEY_ID") or "").strip() or None
+        key_id = clean_key_id(os.environ.get("KALSHI_KEY_ID") or "")
         pem = (os.environ.get("KALSHI_PRIVATE_KEY") or "").strip() or None
         return cls(key_id, pem)
 
