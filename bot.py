@@ -22,6 +22,7 @@ STATE = Path(__file__).parent / "state"
 TRADES = STATE / "trades.csv"
 PREDICTIONS = STATE / "predictions.csv"
 FORECASTS = STATE / "forecasts.csv"
+SHADOW = STATE / "shadow_trades.csv"
 
 
 def now_utc() -> datetime:
@@ -264,6 +265,21 @@ def run() -> int:
     for row in forecasts:
         append_csv(FORECASTS, row)
     print(f"  logged {len(new_preds)} new predictions, {len(forecasts)} city forecasts")
+
+    if config.PAUSED:
+        seen = set()
+        for c in sorted(all_cands, key=lambda c: c["edge"], reverse=True):
+            if c["city_key"] in seen:
+                continue
+            seen.add(c["city_key"])
+            append_csv(SHADOW, {"ts_utc": now.isoformat(timespec="seconds"), "event": c["event"],
+                                "city_key": c["city_key"], "ticker": c["ticker"], "label": c["label"],
+                                "side": c["side"], "price": c["price"], "q": round(c["q"], 4),
+                                "edge": round(c["edge"], 4), "mu": c["mu"], "sigma": c["sigma"],
+                                "hours_to_close": c["hours_to_close"]})
+        print(f"  PAUSED: no orders placed; {len(seen)} would-be trades written to shadow_trades.csv")
+        save_ledger(led)
+        return 0
 
     held = {p.get("city_key", p["event"]) for p in led["open"]}
     held |= {event_city.get(e, e) for e in account_events}

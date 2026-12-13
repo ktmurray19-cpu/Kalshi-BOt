@@ -5,6 +5,10 @@ from datetime import datetime
 # --- Mode -------------------------------------------------------------------
 # Real orders only when the GitHub repository variable LIVE_TRADING is "true".
 LIVE = os.environ.get("LIVE_TRADING", "").strip().lower() == "true"
+# Paused: settle, log and learn as usual, but place no new orders. Would-be trades go to
+# state/shadow_trades.csv so they can still be scored. Set by evidence, not by mood:
+# Oct-Dec backtest showed the bot's typical bet (NO on favored brackets at 20-50c) losing 12-28%.
+PAUSED = os.environ.get("PAUSED", "true").strip().lower() == "true"
 
 # Stop opening new positions after this time (UTC, ISO format); open ones still settle.
 # Set by the repository variable SPRINT_END_UTC, e.g. 2026-12-15T18:00:00Z. Empty = no end.
