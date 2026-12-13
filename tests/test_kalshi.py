@@ -46,3 +46,14 @@ def test_clean_key_id_handles_messy_pastes():
     assert clean_key_id(f"Key ID:\n{uid}\n") == uid
     assert clean_key_id("plain-key\nsecond line") == "plain-key"
     assert clean_key_id("   ") is None
+
+
+def test_collect_parses_live_and_archived_candles():
+    from collect import parse, has_prices
+    live = [{"end_period_ts": 1, "yes_bid": {"close_dollars": "0.21"}, "yes_ask": {"close_dollars": "0.22"},
+             "price": {"close_dollars": "0.21"}, "volume_fp": "5"}]
+    arch = [{"end_period_ts": 2, "yes_bid": {"close": "0.01"}, "yes_ask": {"close": "0.02"},
+             "price": {"close": "0.01"}, "volume": "197.04"}]
+    assert parse(live) == [[1, 0.21, 0.22, 0.21, 5.0]]
+    assert parse(arch) == [[2, 0.01, 0.02, 0.01, 197.04]]
+    assert has_prices({"a": parse(arch)}) and not has_prices({"a": [[3, None, None, None, 0.0]]})

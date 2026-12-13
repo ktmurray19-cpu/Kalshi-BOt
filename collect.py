@@ -59,14 +59,23 @@ def slim(m: dict) -> dict:
     }
 
 
+def close_of(x):
+    """Live candles say close_dollars; archived ones say close."""
+    x = x or {}
+    return f_or(x.get("close_dollars", x.get("close")), None)
+
+
 def parse(cs):
     rows = []
     for c in cs or []:
-        bid = f_or((c.get("yes_bid") or {}).get("close_dollars"), None)
-        ask = f_or((c.get("yes_ask") or {}).get("close_dollars"), None)
-        last = f_or((c.get("price") or {}).get("close_dollars"), None)
-        rows.append([c["end_period_ts"], bid, ask, last, f_or(c.get("volume_fp"), 0.0)])
+        vol = f_or(c.get("volume_fp", c.get("volume")), 0.0)
+        rows.append([c["end_period_ts"], close_of(c.get("yes_bid")), close_of(c.get("yes_ask")),
+                     close_of(c.get("price")), vol])
     return rows
+
+
+def has_prices(candles: dict) -> bool:
+    return any(r[1] is not None for rows in candles.values() for r in rows)
 
 
 def candles(k: Kalshi, series: str, event: str, ms: list[dict]) -> dict:
@@ -75,7 +84,7 @@ def candles(k: Kalshi, series: str, event: str, ms: list[dict]) -> dict:
     q = {"start_ts": start, "end_ts": end, "period_interval": 60}
     d = k._req("GET", f"/series/{series}/events/{event}/candlesticks", params=q)
     out = {tk: parse(cs) for tk, cs in zip(d.get("market_tickers") or [], d.get("market_candlesticks") or [])}
-    if any(out.values()):
+    if has_prices(out):
         return out
     # Markets settled before Kalshi's archive cutoff are served one at a time from /historical.
     for m in ms:
@@ -102,7 +111,7 @@ def main():
         for m in ms:
             by_event.setdefault(m["event_ticker"], []).append(m)
         newest = {e: max(ts(m["close_time"]) for m in v) for e, v in by_event.items()}
-        done = {e for e, v in data.items() if any(v["candles"].values())}
+        done = {e for e, v in data.items() if has_prices(v["candles"])}
         todo = sorted((e for e in by_event if e not in done), key=lambda e: -newest[e])
         print(f"{s}: {len(ms)} markets, {len(by_event)} events, {len(todo)} to fetch")
         empty_run = 0
@@ -114,7 +123,7 @@ def main():
             except KalshiError as err:
                 print(f"  {e}: {err}")
                 continue
-            n = sum(len(v) for v in cs.values())
+            n = sum(r[1] is not None for v in cs.values() for r in v)
             data[e] = {"markets": [slim(m) for m in by_event[e]], "candles": cs}
             empty_run = empty_run + 1 if n == 0 else 0
             if empty_run >= 15:
