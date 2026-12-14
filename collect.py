@@ -13,7 +13,7 @@ import time
 
 from kalshi import Kalshi, KalshiError, f_or
 
-OUT = "data/hist"
+OUT = os.environ.get("OUT_DIR", "data/hist")
 SINCE = dt.datetime.fromisoformat(os.environ.get("SINCE", "2025-12-01")).replace(tzinfo=dt.timezone.utc)
 BUDGET_MIN = float(os.environ.get("BUDGET_MIN", "240"))
 T0 = time.time()
@@ -56,6 +56,7 @@ def slim(m: dict) -> dict:
         "result": m.get("result"), "value": f_or(m.get("expiration_value"), None),
         "open_time": m.get("open_time"), "close_time": m.get("close_time"),
         "volume": f_or(m.get("volume_fp"), 0.0),
+        "title": m.get("title"), "sub": m.get("yes_sub_title"),
     }
 
 
@@ -100,8 +101,10 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     k = Kalshi.from_env()
     only = sys.argv[1:]
-    series = [s["ticker"] for s in k.weather_series()]
-    series = [s for s in series if s in only] if only else [s for s in series if s.startswith("KXHIGH")]
+    if only:
+        series = only                      # any Kalshi series, named explicitly
+    else:
+        series = [s["ticker"] for s in k.weather_series() if s["ticker"].startswith("KXHIGH")]
     print(f"{len(series)} series since {SINCE.date()}, signed={k.authed}")
     for s in series:
         path = f"{OUT}/{s}.json.gz"

@@ -9,6 +9,9 @@ on:
       series:
         description: "Space-separated series tickers (blank = all weather cities)"
         default: ""
+      out_dir:
+        description: "Where to save (data/hist = weather highs used by the weather backtests)"
+        default: "data/hist"
 
 permissions:
   contents: write
@@ -34,17 +37,15 @@ jobs:
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
           SINCE: ${{ inputs.since }}
           BUDGET_MIN: "270"
+          OUT_DIR: ${{ inputs.out_dir }}
           KALSHI_MIN_INTERVAL: "0.12"
         run: python -u collect.py ${{ inputs.series }}
-      - name: Backtest
-        if: always()
-        run: python -u backtest.py
       - name: Save data
         if: always()
         run: |
           git config user.name "weather-bot"
           git config user.email "weather-bot@users.noreply.github.com"
-          git add data/hist state/backtest.md
+          git add -A data state
           if ! git diff --cached --quiet; then
             git commit -m "data: historical weather markets"
             for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 10; done
