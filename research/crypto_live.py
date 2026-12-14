@@ -30,7 +30,8 @@ RUN_MIN = float(os.environ.get("RUN_MIN", "180"))
 MIN_EDGE = float(os.environ.get("MIN_EDGE", "0.02"))
 WEIGHT, VOL_MIN, LEFT = 0.5, 120, (9.5 * 60, 10.5 * 60)
 LOG, MD = "state/crypto_live.csv", "state/crypto_live.md"
-FIELDS = ["ticker", "close_utc", "side", "price", "fee", "fair", "kalshi_mid", "edge", "result", "pnl"]
+NOW = os.environ.get("MODE", "") == "now"      # bet the current markets immediately, split BUDGET evenly
+FIELDS = ["ticker", "close_utc", "side", "count", "price", "fee", "fair", "kalshi_mid", "edge", "result", "pnl"]
 
 
 def fee(p):
@@ -79,7 +80,7 @@ def write_row(row):
 def summary():
     rows = list(csv.DictReader(open(LOG))) if os.path.exists(LOG) else []
     done = [r for r in rows if r["result"] in ("yes", "no")]
-    spent = sum(float(r["price"]) + float(r["fee"]) for r in rows)
+    spent = sum(float(r.get("count") or 1) * (float(r["price"]) + float(r["fee"])) for r in rows)
     pnl = sum(float(r["pnl"]) for r in done)
     wins = sum(1 for r in done if float(r["pnl"]) > 0)
     L = ["# Live crypto bets with the formula (15-minute markets)", "",
@@ -87,8 +88,8 @@ def summary():
          f"- bets: {len(rows)}, settled {len(done)}, won {wins}",
          f"- spent ${spent:.2f} (budget ${BUDGET:.2f})",
          f"- profit/loss so far: ${pnl:+.2f}", "",
-         "| market | bought | price | formula said YES | Kalshi mid | result | P&L |", "|---|---|---|---|---|---|---|"]
-    L += [f"| {r['ticker']} | {r['side'].upper()} | {float(r['price']):.2f} | {float(r['fair']):.2f} | "
+         "| market | bought | contracts | price | formula said YES | Kalshi mid | result | P&L |", "|---|---|---|---|---|---|---|---|"]
+    L += [f"| {r['ticker']} | {r['side'].upper()} | {r.get('count') or 1} | {float(r['price']):.2f} | {float(r['fair']):.2f} | "
           f"{float(r['kalshi_mid']):.2f} | {r['result'] or 'pending'} | {r['pnl'] or ''} |" for r in rows]
     open(MD, "w").write("\n".join(L) + "\n")
     print("\n".join(L[:8]))
@@ -107,7 +108,7 @@ def main():
             print("giving up waiting for settlement")
             break
         try:
-            if now <= end and spent < BUDGET:
+            if now <= end and spent < BUDGET and not (NOW and len(seen) >= len(PAIRS)):
                 for series, product in PAIRS.items():
                     d = k._req("GET", "/markets", params={"series_ticker": series, "status": "open", "limit": 20})
                     ms = [m for m in d.get("markets") or [] if ts(m["close_time"]) > now]
@@ -116,29 +117,32 @@ def main():
                     m = min(ms, key=lambda m: ts(m["close_time"]))
                     tk, close = m["ticker"], ts(m["close_time"])
                     left = close - time.time()
-                    if tk in seen or not (LEFT[0] <= left <= LEFT[1]):
+                    window = (4 * 60, 15 * 60) if NOW else LEFT
+                    if tk in seen or not (window[0] <= left <= window[1]):
                         continue
                     seen.add(tk)
                     m = k.market(tk)
                     target = f_or(m.get("floor_strike"), 0)
                     spot, vol = coinbase(product)
                     yb, ya = f_or(m.get("yes_bid_dollars"), 0), f_or(m.get("yes_ask_dollars"), 0)
-                    pick = decide(spot, vol, target, left, yb, ya) if target else None
+                    pick = decide(spot, vol, target, left, yb, ya, min_edge=-1.0 if NOW else MIN_EDGE) if target else None
                     if not pick:
                         print(f"{tk}: no bet (target {target}, spot {spot:.2f}, bid/ask {yb}/{ya})")
                         continue
                     side, price, fair, mid, edge = pick
-                    if spent + price + fee(price) > BUDGET:
+                    n = max(1, math.floor(BUDGET / len(PAIRS) / (price + fee(price)))) if NOW else 1
+                    if spent + n * (price + fee(price)) > BUDGET + 0.01:
                         continue
-                    r = k.buy(tk, side, 1, price)
-                    if f_or(r.get("fill_count") or r.get("fill_count_fp"), 0) < 1:
+                    r = k.buy(tk, side, n, price)
+                    n = int(f_or(r.get("fill_count") or r.get("fill_count_fp"), 0))
+                    if n < 1:
                         print(f"{tk}: {side} @ {price} not filled")
                         continue
-                    spent += price + fee(price)
+                    spent += n * (price + fee(price))
                     open_bets[tk] = {"ticker": tk, "close_utc": datetime.fromtimestamp(close, timezone.utc).isoformat(timespec="seconds"),
-                                     "side": side, "price": price, "fee": fee(price), "fair": round(fair, 3),
+                                     "side": side, "count": n, "price": price, "fee": fee(price), "fair": round(fair, 3),
                                      "kalshi_mid": round(mid, 3), "edge": round(edge, 3), "close": close}
-                    print(f"{tk}: BOUGHT {side.upper()} @ {price} (formula YES {fair:.2f}, Kalshi {mid:.2f}), spent ${spent:.2f}")
+                    print(f"{tk}: BOUGHT {n} {side.upper()} @ {price} (formula YES {fair:.2f}, Kalshi {mid:.2f}), spent ${spent:.2f}")
             for tk, b in list(open_bets.items()):
                 if time.time() < b["close"] + 30:
                     continue
@@ -146,7 +150,7 @@ def main():
                 if res not in ("yes", "no"):
                     continue
                 b["result"] = res
-                b["pnl"] = round((1.0 if res == b["side"] else 0.0) - b["price"] - b["fee"], 2)
+                b["pnl"] = round(b["count"] * ((1.0 if res == b["side"] else 0.0) - b["price"] - b["fee"]), 2)
                 write_row({f: b.get(f, "") for f in FIELDS})
                 print(f"{tk}: settled {res}, P&L ${b['pnl']:+.2f}")
                 open_bets.pop(tk)

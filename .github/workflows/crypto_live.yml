@@ -9,6 +9,9 @@ on:
       run_min:
         description: "Minutes to keep looking for bets"
         default: "180"
+      mode:
+        description: "now = bet the current markets right away, budget split evenly; blank = wait for the formula's edge"
+        default: ""
 
 permissions:
   contents: write
@@ -34,6 +37,7 @@ jobs:
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
           BUDGET: ${{ inputs.budget }}
           RUN_MIN: ${{ inputs.run_min }}
+          MODE: ${{ inputs.mode }}
           KALSHI_MIN_INTERVAL: "0.3"
         run: python -u research/crypto_live.py
       - name: Save
