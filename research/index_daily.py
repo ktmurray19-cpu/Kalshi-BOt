@@ -204,7 +204,7 @@ def main():
             summary.append(f"| {s} | {'PASS' if v['formula'] else 'FAIL'} | {'PASS' if v['market'] else 'FAIL'} |")
     doc = "\n".join(summary) + "\n\n" + "\n\n".join(sections)
     os.makedirs("state", exist_ok=True)
-    open("state/research_index.md", "w").write(doc)
+    open(os.environ.get("OUT_MD", "state/research_index.md"), "w").write(doc)
     print(doc[:10000])
 
 

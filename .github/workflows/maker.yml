@@ -6,6 +6,9 @@ on:
       run_min:
         description: "Minutes to keep placing orders (each 15-minute market gets at most 1 YES + 1 NO contract)"
         default: "150"
+      series:
+        description: "Space-separated 15-minute series to quote"
+        default: "KXBTC15M"
       max_loss:
         description: "Stop placing orders once losses reach this many dollars"
         default: "3"
@@ -14,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: maker-live
+  group: maker-live-${{ inputs.series }}
   cancel-in-progress: false
 
 jobs:
@@ -34,6 +37,7 @@ jobs:
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
           RUN_MIN: ${{ inputs.run_min }}
           MAX_LOSS: ${{ inputs.max_loss }}
+          MAKER_SERIES: ${{ inputs.series }}
           KALSHI_MIN_INTERVAL: "0.3"
         run: python -u research/maker_live.py
       - name: Save

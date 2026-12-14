@@ -21,12 +21,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kalshi import Kalshi, KalshiError, f_or  # noqa: E402
 from research.common import ts  # noqa: E402
 
-SERIES = os.environ.get("MAKER_SERIES", "KXBTC15M")
+SERIES = os.environ.get("MAKER_SERIES", "KXBTC15M").split()
 RUN_MIN = float(os.environ.get("RUN_MIN", "180"))
 MAX_LOSS = float(os.environ.get("MAX_LOSS", "3.0"))
 QUOTE_LEFT = (11 * 60, 13 * 60)      # place orders while 11-13 minutes are left
 EXPIRE_LEFT = 180
-LOG = "state/maker_trades.csv"
+LOG = f"state/maker_trades_{'_'.join(SERIES)}.csv"
 FIELDS = ["ticker", "close_utc", "yes_bid", "yes_ask", "yes_filled", "no_filled", "fees", "cost", "result", "pnl", "note"]
 
 
@@ -46,11 +46,15 @@ class Maker:
         self.pnl = 0.0
         self.rows = []
 
-    def current_market(self):
-        d = self.k._req("GET", "/markets", params={"series_ticker": SERIES, "status": "open", "limit": 20})
-        t = self.clock()
-        ms = [m for m in d.get("markets") or [] if ts(m["close_time"]) > t]
-        return min(ms, key=lambda m: ts(m["close_time"])) if ms else None
+    def current_markets(self):
+        out = []
+        for s in SERIES:
+            d = self.k._req("GET", "/markets", params={"series_ticker": s, "status": "open", "limit": 20})
+            t = self.clock()
+            ms = [m for m in d.get("markets") or [] if ts(m["close_time"]) > t]
+            if ms:
+                out.append(min(ms, key=lambda m: ts(m["close_time"])))
+        return out
 
     def place(self, ticker, book_side, yes_px, close):
         body = {"ticker": ticker, "client_order_id": f"maker-{uuid.uuid4().hex[:20]}", "side": book_side,
@@ -131,8 +135,7 @@ class Maker:
                 break
             try:
                 if t <= end:
-                    m = self.current_market()
-                    if m:
+                    for m in self.current_markets():
                         self.maybe_quote(m)
                 for tk in open_left:
                     self.maybe_settle(tk)
@@ -151,12 +154,13 @@ def write_row(row):
 
 
 def summary():
-    rows = list(csv.DictReader(open(LOG))) if os.path.exists(LOG) else []
+    import glob
+    rows = [r for f in sorted(glob.glob("state/maker_trades*.csv")) for r in csv.DictReader(open(f))]
     traded = [r for r in rows if float(r["yes_filled"]) + float(r["no_filled"]) > 0]
     both = [r for r in traded if float(r["yes_filled"]) > 0 and float(r["no_filled"]) > 0]
     pnl = sum(float(r["pnl"]) for r in rows)
     fees = sum(float(r["fees"]) for r in rows)
-    L = ["# Live 'set our own price and wait' test: 15-minute Bitcoin", "",
+    L = ["# Live 'set our own price and wait' test: 15-minute crypto", "",
          f"Updated {iso(now())}", "",
          f"- markets quoted: {len(rows)}",
          f"- markets with at least one fill: {len(traded)}",

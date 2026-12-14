@@ -18,9 +18,11 @@ class FakeKalshi:
     def _req(self, method, path, params=None, body=None, auth=False):
         self.calls.append((method, path, body))
         settled = self.clock.t > self.close + 60
-        if path == "/markets":
+        if path == "/markets" and params["series_ticker"] == "KXBTC15M":
             return {"markets": [] if self.clock.t >= self.close else
                     [{"ticker": "T1", "close_time": iso(self.close)}]}
+        if path == "/markets":
+            return {"markets": []}
         if path == "/markets/T1":
             return {"market": {"yes_bid_dollars": "0.4800", "yes_ask_dollars": "0.4900",
                                "result": self.result if settled else ""}}

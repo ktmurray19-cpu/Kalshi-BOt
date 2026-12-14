@@ -6,12 +6,15 @@ on:
       which:
         description: "Space-separated: crypto fuel rain econ"
         default: "crypto fuel rain econ"
+      series:
+        description: "Optional series for index_daily (blank = both)"
+        default: ""
 
 permissions:
   contents: write
 
 concurrency:
-  group: research-${{ inputs.which }}
+  group: research-${{ inputs.which }}-${{ inputs.series }}
   cancel-in-progress: false
 
 jobs:
@@ -36,9 +39,14 @@ jobs:
             if [ "$w" = crypto_hourly ]; then python -u research/collect_minute.py || true; fi
             if [ "$w" = crypto_15m ]; then python -u research/collect_15m.py || true; fi
             if [ "$w" = index_daily ]; then
-              SINCE=2025-01-06 OUT_DIR=data/markets NEAR_PCT=0.02 BUDGET_MIN=160 python -u collect.py KXINX KXNASDAQ100 || true
-              SINCE=2026-10-01 python -u research/collect_15m.py KXINX15M || true
-              OUT_MD=state/research_index15m.md python -u research/crypto_15m.py KXINX15M || true
+              S="${{ inputs.series }}"; S="${S:-KXINX KXNASDAQ100}"
+              SINCE=2025-06-01 OUT_DIR=data/markets NEAR_PCT=0.015 BUDGET_MIN=100 python -u collect.py $S || true
+              if [[ "$S" == *"KXINX"* ]]; then
+                SINCE=2026-10-01 python -u research/collect_15m.py KXINX15M || true
+                OUT_MD=state/research_index15m.md python -u research/crypto_15m.py KXINX15M || true
+              fi
+              OUT_MD=state/research_index_${S// /_}.md python -u research/index_daily.py $S || true
+              continue
             fi
             python -u research/$w.py || echo "research/$w.py failed"
           done
