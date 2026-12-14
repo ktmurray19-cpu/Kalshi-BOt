@@ -1,8 +1,8 @@
 {
-    "live": false,
-    "total_budget": 15.0,
+    "live": true,
+    "total_budget": 10.0,
     "per_market": 5.0,
-    "max_markets": 3,
+    "max_markets": 2,
     "min_usd_day": 1.0,
     "max_price": 0.25,
     "min_hours_to_close": 72,
