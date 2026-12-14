@@ -1,6 +1,6 @@
 # What the bot has learned
 
-Updated 2026-12-14T13:30:44+00:00
+Updated 2026-12-14T14:00:43+00:00
 
 - graded 235 forecasts over 41 settled city-days
 - 17 city-days with market comparison (need 20); model weight stays 0.5
