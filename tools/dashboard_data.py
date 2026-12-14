@@ -30,7 +30,10 @@ RESEARCH = [
     ("Economic numbers (CPI, Fed)", "Economy", "WATCH", 0, None, "Only about 10 events a year: too few to prove anything."),
     ("Bitcoin / Ethereum hourly", "Crypto", "FAIL", 0, None,
      "First result (+60%) was a data flaw: Kalshi prices were 14 minutes old. Clean data: no edge."),
-    ("Bitcoin / Ethereum / Solana 15-minute", "Crypto", "TESTING", 0, None, "Running now on two months of history."),
+    ("Bitcoin 15-minute up/down", "Crypto", "FAIL", 289, -6.3,
+     "Kalshi's price beat our formula at every minute. 'Down' won more only because crypto fell 40%+."),
+    ("Ethereum / Solana 15-minute", "Crypto", "FAIL", 342, 3.1,
+     "Ethereum squeaked past +3% once, but it was luck (one good week). Solana failed outright."),
 ]
 
 

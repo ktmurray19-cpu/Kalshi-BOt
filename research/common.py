@@ -12,7 +12,7 @@ import config
 from model import taker_fee
 
 DATA = "data/markets"
-GOAL_ROI, GOAL_N, GOAL_MONTH_SHARE = 0.03, 300, 2 / 3
+GOAL_ROI, GOAL_N, GOAL_MONTH_SHARE, GOAL_T = 0.03, 300, 2 / 3, 2.0   # t >= 2: unlikely to be luck
 COUNT = 4
 
 
@@ -91,11 +91,12 @@ def report(title, results, months, describe, notes, warmup=2, unit="months"):
     spent = sum(t[1] for t in trades) or 1e-9
     active = [(m, test) for m, p, test in log if test]
     up = sum(1 for _, test in active if sum(t[0] for t in test) > 0)
-    passed = n >= GOAL_N and pnl / spent >= GOAL_ROI and active and up / len(active) >= GOAL_MONTH_SHARE
+    passed = (n >= GOAL_N and pnl / spent >= GOAL_ROI and active and up / len(active) >= GOAL_MONTH_SHARE
+              and score(trades) >= GOAL_T)
     L = [f"# {title}", ""] + notes + ["",
          f"**Verdict: {'PASS' if passed else 'FAIL'}.** Out-of-sample: {n} trades, return {pnl/spent:+.1%} after fees, "
          f"t = {score(trades):.1f}, {up} of {len(active)} {unit} profitable. "
-         f"(Goal: >= {GOAL_N} trades, >= +{GOAL_ROI:.0%}, >= {GOAL_MONTH_SHARE:.0%} of {unit}.)", "",
+         f"(Goal: >= {GOAL_N} trades, >= +{GOAL_ROI:.0%}, >= {GOAL_MONTH_SHARE:.0%} of {unit}, t >= {GOAL_T:.0f}.)", "",
          "| test period | settings chosen from earlier periods only | trades | P&L |", "|---|---|---|---|"]
     for m, p, test in log:
         L.append(f"| {m} | {describe(p) if p else 'nothing profitable yet'} | {len(test)} | {sum(t[0] for t in test):+.2f} |")
