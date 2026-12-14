@@ -1,0 +1,43 @@
+name: research
+
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: "Space-separated: crypto fuel rain econ"
+        default: "crypto fuel rain econ"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run research
+        run: |
+          for w in ${{ inputs.which }}; do
+            echo "=== $w ==="
+            python -u research/$w.py || echo "research/$w.py failed"
+          done
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "weather-bot"
+          git config user.email "weather-bot@users.noreply.github.com"
+          git add -A state data
+          if ! git diff --cached --quiet; then
+            git commit -m "research: results"
+            for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 10; done
+          fi
