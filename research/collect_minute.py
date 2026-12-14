@@ -18,6 +18,8 @@ from kalshi import Kalshi, KalshiError  # noqa: E402
 from research.common import ts  # noqa: E402
 
 BUDGET_MIN = float(os.environ.get("BUDGET_MIN", "200"))
+WINDOW = 20 * 60        # Kalshi caps candles per request, so ask for the hour in 20-minute pieces
+SUFFIX = os.environ.get("SUFFIX", "_1m_full")
 
 
 def main():
@@ -25,7 +27,7 @@ def main():
     t0 = time.time()
     for series in sys.argv[1:] or ["KXBTCD", "KXETHD"]:
         src = json.load(gzip.open(f"data/markets/{series}.json.gz", "rt"))
-        out_path = f"data/markets/{series}_1m.json.gz"
+        out_path = f"data/markets/{series}{SUFFIX}.json.gz"
         out = json.load(gzip.open(out_path, "rt")) if os.path.exists(out_path) else {}
         todo = sorted((e for e in src if e not in out), reverse=True)
         print(f"{series}: {len(todo)} events to fetch")
@@ -38,26 +40,29 @@ def main():
             close = max(ts(m["close_time"]) for m in ms)
             if close - start > 2 * 3600:          # the daily 25h event: keep only its last 2 hours
                 start = close - 2 * 3600
-            try:
-                d = k._req("GET", f"/series/{series}/events/{ev}/candlesticks",
-                           params={"start_ts": start, "end_ts": close, "period_interval": 1})
-            except KalshiError as e:
-                print(f"  {ev}: {e}")
-                continue
             res = {m["ticker"]: m for m in ms}
+            per = {}
+            failed = False
+            for w0 in range(start, close, WINDOW):
+                try:
+                    d = k._req("GET", f"/series/{series}/events/{ev}/candlesticks",
+                               params={"start_ts": w0, "end_ts": min(w0 + WINDOW, close), "period_interval": 1})
+                except KalshiError as e:
+                    print(f"  {ev}: {e}")
+                    failed = True
+                    break
+                for tk, cs in zip(d.get("market_tickers") or [], d.get("market_candlesticks") or []):
+                    for c in cs or []:
+                        bid, ask = close_of(c.get("yes_bid")), close_of(c.get("yes_ask"))
+                        if bid is not None and ask is not None:
+                            per.setdefault(tk, {})[c["end_period_ts"]] = [c["end_period_ts"], bid, ask]
+            if failed:
+                continue
             strikes = {}
-            for tk, cs in zip(d.get("market_tickers") or [], d.get("market_candlesticks") or []):
-                rows = []
-                live = False
-                for c in cs or []:
-                    bid, ask = close_of(c.get("yes_bid")), close_of(c.get("yes_ask"))
-                    if bid is None or ask is None:
-                        continue
-                    rows.append([c["end_period_ts"], bid, ask])
-                    if 0.03 < (bid + ask) / 2 < 0.97:
-                        live = True
+            for tk, byts in per.items():
+                rows = [byts[t] for t in sorted(byts)]
                 m = res.get(tk)
-                if live and m and m.get("floor") is not None:
+                if m and m.get("floor") is not None and any(0.03 < (r[1] + r[2]) / 2 < 0.97 for r in rows):
                     strikes[str(m["floor"])] = {"result": m["result"], "rows": rows}
             vals = [m["value"] for m in ms if m.get("value") is not None]
             out[ev] = {"close": close, "value": vals[0] if vals else None, "strikes": strikes}
