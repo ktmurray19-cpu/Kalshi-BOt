@@ -1,0 +1,423 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.kb { container-type: inline-size; display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.kb h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.kb h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.kb-take { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 70ch; }
+.kb-sub { margin: 4px 0 var(--cds-gap-md); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.is-good { color: var(--color-ok); }
+.is-bad { color: var(--color-bad); }
+
+/* hero: the agent */
+.kb-hero { position: relative; overflow: hidden; border-radius: calc(var(--cds-radius) * 2); padding: var(--cds-pad-xl);
+  background: radial-gradient(120% 140% at 12% 0%, #1d2a5c 0%, #0c1230 50%, #060914 100%); color: #e8ecff; }
+.kb-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(130,150,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(130,150,255,.07) 1px, transparent 1px);
+  background-size: 28px 28px; mask-image: radial-gradient(90% 90% at 50% 30%, #000 40%, transparent 100%); }
+.kb-hero > * { position: relative; }
+.kb-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-md); }
+.kb-id { display: flex; align-items: center; gap: 16px; }
+.kb-core { width: 58px; height: 58px; flex: none; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #d9fbff 0%, #5eead4 30%, #6d5dfc 72%, #24196e 100%);
+  box-shadow: 0 0 22px rgba(94,234,212,.55), 0 0 64px rgba(109,93,252,.4); }
+.kb-name { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); color: #fff; margin: 0; }
+.kb-role { margin: 2px 0 0; font-size: var(--cds-font-size-caption); color: #a9b4dc; }
+.kb-status { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(251,191,36,.5); background: rgba(251,191,36,.1); color: #fcd34d;
+  font-size: var(--cds-font-size-caption); letter-spacing: .06em; text-transform: uppercase; }
+.kb-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+
+.kb-loopwrap { position: relative; margin-top: var(--cds-gap-xl); }
+.kb-loop { position: relative; list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.kb-rail { position: absolute; left: 10%; right: 10%; top: 21px; height: 2px;
+  background: linear-gradient(90deg, rgba(94,234,212,.2), rgba(167,139,250,.6), rgba(94,234,212,.2)); }
+.kb-pulse { position: absolute; top: 16px; left: 10%; width: 12px; height: 12px; border-radius: 50%;
+  background: #5eead4; box-shadow: 0 0 10px #5eead4, 0 0 26px #5eead4; opacity: 0; }
+.kb-step { text-align: center; }
+.kb-node { width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center;
+  background: #0f1736; border: 1px solid rgba(150,170,255,.4); color: #c7d2fe; font-variant-numeric: tabular-nums; }
+.kb-step h3 { margin: 0 0 4px; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); color: #f3f5ff; }
+.kb-step p { margin: 0; font-size: var(--cds-font-size-caption); color: #a9b4dc; }
+.kb-held .kb-node { border-color: rgba(251,191,36,.8); color: #fcd34d; box-shadow: 0 0 14px rgba(251,191,36,.35); }
+.kb-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption);
+  background: rgba(251,191,36,.12); color: #fcd34d; }
+
+.kb-readouts { margin-top: var(--cds-gap-xl); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kb-read { padding: 14px 16px; border-radius: var(--cds-radius); background: rgba(255,255,255,.04); border: 1px solid rgba(150,170,255,.18); }
+.kb-read dt { font-size: var(--cds-font-size-caption); color: #a9b4dc; }
+.kb-read dd { margin: 4px 0 0; font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); color: #fff; font-variant-numeric: tabular-nums; }
+.kb-read dd.is-good { color: #4ade80; }
+.kb-read dd.is-bad { color: #f87171; }
+.kb-read small { display: block; margin-top: 2px; font-size: var(--cds-font-size-caption); color: #8f9ac4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kb-pulse { animation: kb-travel 5.5s var(--cds-ease-out) infinite; }
+  .kb-dot { animation: kb-breathe 2.2s ease-in-out infinite; }
+  .kb-core { animation: kb-glow 4s ease-in-out infinite; }
+  .kb-chip.is-testing::before { animation: kb-breathe 1.6s ease-in-out infinite; }
+}
+@keyframes kb-travel { 0% { left: 10%; opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { left: calc(90% - 12px); opacity: 0; } }
+@keyframes kb-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes kb-glow { 0%, 100% { box-shadow: 0 0 22px rgba(94,234,212,.5), 0 0 60px rgba(109,93,252,.35); }
+  50% { box-shadow: 0 0 32px rgba(94,234,212,.8), 0 0 90px rgba(109,93,252,.55); } }
+
+/* cards */
+.kb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+.kb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.kb-chart { position: relative; min-height: 240px; }
+.kb-chart svg { display: block; width: 100%; overflow: visible; }
+.kb-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.kb-chart .domain, .kb-chart .tick line { stroke: var(--cds-chart-axis); }
+.kb-chart .grid line { stroke: var(--cds-chart-grid); }
+.kb-tip { position: absolute; z-index: 2; pointer-events: none; max-width: 240px; padding: 8px 10px; border-radius: var(--cds-radius);
+  background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover);
+  font-size: var(--cds-font-size-caption); line-height: 1.4; }
+.kb-tip b { display: block; font-weight: var(--cds-font-weight-medium); }
+.kb-tip span { color: var(--cds-text-secondary); }
+.kb-fail { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+
+/* research board */
+.kb-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; min-height: 120px; }
+.kb-test { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 14px; display: grid; gap: 6px; align-content: start; background: var(--color-bg); }
+.kb-area { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .05em; }
+.kb-test h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.kb-chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
+  font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); border: 1px solid currentColor; }
+.kb-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.kb-chip.is-fail { color: var(--color-bad); }
+.kb-chip.is-pass { color: var(--color-ok); }
+.kb-chip.is-watch { color: var(--color-warn); }
+.kb-chip.is-testing { color: #7c6cff; }
+.kb-ret { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.kb-ret small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: 6px; }
+.kb-note { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+
+/* table */
+.kb-tablewrap { overflow-x: auto; }
+.kb table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+.kb th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.kb td { padding: 8px; border-bottom: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+.kb td.num, .kb th.num { text-align: right; }
+
+/* learning */
+.kb-bars { display: grid; gap: 12px; margin-top: var(--cds-gap-md); }
+.kb-barrow { display: grid; grid-template-columns: 110px 1fr 64px; align-items: center; gap: 10px; font-size: var(--cds-font-size-caption); }
+.kb-track { height: 12px; border-radius: 999px; background: var(--cds-chart-grid); overflow: hidden; }
+.kb-fill { height: 100%; width: 0; border-radius: 999px; transition: width var(--cds-dur-slow) var(--cds-ease-out); }
+.kb-barrow output { text-align: right; font-variant-numeric: tabular-nums; }
+.kb details { color: var(--color-fg-muted); }
+.kb details summary { cursor: pointer; color: var(--color-fg); }
+.kb details li { margin: 6px 0; }
+
+@container (max-width: 640px) {
+  .kb-hero { padding: var(--cds-pad-lg); }
+  .kb-loop { grid-template-columns: 1fr; gap: 14px; }
+  .kb-rail { left: 21px; right: auto; top: 22px; bottom: 22px; width: 2px; height: auto;
+    background: linear-gradient(180deg, rgba(94,234,212,.2), rgba(167,139,250,.6), rgba(94,234,212,.2)); }
+  .kb-pulse { display: none; }
+  .kb-step { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; text-align: left; }
+  .kb-node { margin: 0; grid-row: span 3; }
+  .kb-tag { justify-self: start; }
+}
+@media print { .kb-pulse { display: none; } }
+</style>
+
+<div class="kb">
+  <header id="top">
+    <h1>Kalshi bot mission control</h1>
+    <p class="kb-take">The bot turned its <b data-draw="val" data-source="status" data-field="start" data-row="0" data-fmt="money">—</b> into
+      <b data-draw="val" data-source="status" data-field="cash" data-row="0" data-fmt="money">—</b>
+      (<b data-draw="val" data-source="status" data-field="profit" data-row="0" data-fmt="signed" data-tone="1">—</b>) on its first real bets.
+      It is now paused: it keeps making practice picks while research looks for an edge that holds up.</p>
+  </header>
+
+  <section class="kb-hero" id="agent" data-embeddable aria-label="The agent and its loop">
+    <div class="kb-top">
+      <div class="kb-id">
+        <div class="kb-core" aria-hidden="true"></div>
+        <div>
+          <p class="kb-name">The agent</p>
+          <p class="kb-role">Wakes every 30 minutes · last check <span data-draw="val" data-source="status" data-field="last_run" data-row="0" data-fmt="when">—</span></p>
+        </div>
+      </div>
+      <span class="kb-status"><span class="kb-dot" aria-hidden="true"></span>
+        <span data-draw="val" data-source="status" data-field="mode" data-row="0">—</span> · practice mode</span>
+    </div>
+
+    <div class="kb-loopwrap">
+    <div class="kb-rail" aria-hidden="true"></div>
+    <div class="kb-pulse" aria-hidden="true"></div>
+    <ol class="kb-loop" aria-label="What the agent does on every run">
+      <li class="kb-step"><div class="kb-node">1</div><h3>Scan</h3><p>Reads every daily-high weather market on Kalshi</p></li>
+      <li class="kb-step"><div class="kb-node">2</div><h3>Forecast</h3><p>Makes its own guess from National Weather Service data</p></li>
+      <li class="kb-step"><div class="kb-node">3</div><h3>Compare</h3><p>Checks its guess against Kalshi's price</p></li>
+      <li class="kb-step kb-held"><div class="kb-node">4</div><h3>Decide</h3><p>Bets only when the gap beats the fees</p><span class="kb-tag">Paused: practice picks only</span></li>
+      <li class="kb-step"><div class="kb-node">5</div><h3>Learn</h3><p>Grades past guesses and retunes itself</p></li>
+    </ol>
+    </div>
+
+    <dl class="kb-readouts">
+      <div class="kb-read"><dt>Cash</dt>
+        <dd data-draw="val" data-source="status" data-field="cash" data-row="0" data-fmt="money">—</dd>
+        <small>started with <span data-draw="val" data-source="status" data-field="start" data-row="0" data-fmt="money">—</span></small></div>
+      <div class="kb-read"><dt>Profit so far</dt>
+        <dd data-draw="val" data-source="status" data-field="profit" data-row="0" data-fmt="signed" data-tone="1">—</dd>
+        <small>after Kalshi's fees</small></div>
+      <div class="kb-read"><dt>Real bets won</dt>
+        <dd><span data-draw="val" data-source="status" data-field="wins" data-row="0">—</span> of <span data-draw="val" data-source="status" data-field="settled_bets" data-row="0">—</span></dd>
+        <small>wins paid more than losses cost</small></div>
+      <div class="kb-read"><dt>Practice picks logged</dt>
+        <dd data-draw="val" data-source="status" data-field="practice_picks" data-row="0" data-fmt="int">—</dd>
+        <small>no money, graded later</small></div>
+    </dl>
+  </section>
+
+  <div class="kb-grid">
+    <section class="kb-card" id="cash" data-embeddable>
+      <h2>Cash after each real bet</h2>
+      <p class="kb-sub">Dashed line: the starting stake. Point at a dot for the bet.</p>
+      <div class="kb-chart dash-skeleton" data-draw="bankroll" data-source="bankroll"></div>
+    </section>
+    <section class="kb-card" id="bets" data-embeddable>
+      <h2>Every real bet, won or lost</h2>
+      <p class="kb-sub">All were "this temperature range will NOT happen" bets on Dec 13 highs.</p>
+      <div class="kb-chart dash-skeleton" data-draw="trades" data-source="trades"></div>
+    </section>
+  </div>
+
+  <section class="kb-card" id="research" data-embeddable>
+    <h2>Where we've looked for an edge</h2>
+    <p class="kb-sub">A test passes only with 300+ bets it never trained on, +3% after fees, and most weeks or months profitable.</p>
+    <div class="kb-board dash-skeleton" data-draw="research" data-source="research"></div>
+  </section>
+
+  <div class="kb-grid">
+    <section class="kb-card" id="picks" data-embeddable>
+      <h2>Latest practice picks</h2>
+      <p class="kb-sub">What the bot would bet right now if it were switched on. One per city.</p>
+      <div class="kb-tablewrap">
+        <table data-source="picks" data-row-key="city,bet">
+          <thead><tr><th data-field="city">City</th><th data-field="bet">Practice bet</th>
+            <th class="num" data-field="price_cents">Kalshi price</th><th class="num" data-field="bot_chance">Bot's odds</th>
+            <th class="num" data-field="edge_cents">Edge</th></tr></thead>
+          <tbody data-draw="picks"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="kb-card" id="learning" data-embeddable>
+      <h2>What it has learned</h2>
+      <p class="kb-sub">Average miss on the day's high temperature, over <span data-draw="val" data-source="learning" data-field="city_days" data-row="0">—</span> city-days.</p>
+      <div class="kb-bars">
+        <div class="kb-barrow"><span>Kalshi crowd</span><div class="kb-track"><div class="kb-fill" data-draw="errbar" data-bar="market_error_f" data-source="learning" data-row="0"></div></div>
+          <output data-draw="val" data-source="learning" data-field="market_error_f" data-row="0" data-fmt="deg">—</output></div>
+        <div class="kb-barrow"><span>Bot's forecast</span><div class="kb-track"><div class="kb-fill" data-draw="errbar" data-bar="model_error_f" data-source="learning" data-row="0"></div></div>
+          <output data-draw="val" data-source="learning" data-field="model_error_f" data-row="0" data-fmt="deg">—</output></div>
+      </div>
+      <p class="kb-sub" style="margin-top: var(--cds-gap-md)">Smaller is better. Because the crowd guesses closer, the bot now trusts its own forecast only
+        <b data-draw="val" data-source="learning" data-field="model_weight_pct" data-row="0" data-fmt="pctplain">—</b> and the market's price for the rest.
+        It has graded <b data-draw="val" data-source="learning" data-field="graded" data-row="0" data-fmt="int">—</b> forecasts so far.</p>
+    </section>
+  </div>
+
+  <details id="how">
+    <summary>How the bot works, in plain words</summary>
+    <ul>
+      <li>Kalshi sells yes/no contracts that pay $1 if something happens, like "Denver's high is 34° to 35°". The price in cents is the crowd's guess of the chance.</li>
+      <li>The bot makes its own guess. If its guess and the price differ by more than the fees, that is an "edge" and it would bet the cheap side.</li>
+      <li>After each day it compares its guesses to the real temperatures and adjusts how much it trusts itself.</li>
+      <li>Before risking more money, any idea must pass a backtest on months of past markets it never saw while being tuned.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  var abs2 = function (v) { return '$' + Math.abs(v).toFixed(2); };
+  var F = {
+    money: function (v) { return (v < 0 ? '−' : '') + abs2(v); },
+    signed: function (v) { return (v >= 0 ? '+' : '−') + abs2(v); },
+    int: function (v) { return d3.format(',')(v); },
+    deg: function (v) { return Number(v).toFixed(2) + '°F'; },
+    pctplain: function (v) { return v + '%'; },
+    pct: function (v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; },
+    when: function (v) { return d3.utcFormat('%b %-d, %H:%M UTC')(new Date(v)); },
+    text: function (v) { return String(v); }
+  };
+  window.kbFmt = F;
+
+  function rowOf(el) {
+    var d = dash.data(el.dataset.source);
+    if (d.status !== 'ok') return { status: d.status, row: null };
+    return { status: 'ok', row: d.data[+(el.dataset.row || 0)] || null };
+  }
+
+  dash.draw('val', function (el) {
+    var r = rowOf(el);
+    if (r.status === 'loading') { el.textContent = '—'; return; }
+    var v = r.row ? r.row[el.dataset.field] : null;
+    if (v == null || v === '') { el.textContent = '—'; return; }
+    el.textContent = (F[el.dataset.fmt] || F.text)(v);
+    if (el.dataset.tone) { el.classList.toggle('is-good', v > 0); el.classList.toggle('is-bad', v < 0); }
+  });
+
+  dash.draw('errbar', function (el) {
+    var r = rowOf(el);
+    if (!r.row) { el.style.width = '0'; return; }
+    var a = +r.row.market_error_f, b = +r.row.model_error_f, v = +r.row[el.dataset.bar];
+    el.style.width = (100 * v / Math.max(a, b)) + '%';
+    el.style.background = el.dataset.bar === 'market_error_f' ? dash.colors[1] : dash.colors[0];
+  });
+
+  function tipAt(el, tip, x, y) {
+    var w = tip.node().offsetWidth, W = el.clientWidth;
+    tip.style('left', Math.max(0, Math.min(W - w, x + 12)) + 'px').style('top', Math.max(0, y - 10) + 'px');
+  }
+  function failNote(el, d) {
+    if (d.status === 'error') { var p = document.createElement('p'); p.className = 'kb-fail'; p.textContent = 'This part could not load.'; el.replaceChildren(p); }
+    else el.replaceChildren();
+  }
+
+  dash.draw('bankroll', function (el) {
+    var d = dash.data('bankroll');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok' || !d.data.length) { failNote(el, d); return; }
+    el.replaceChildren();
+    var rows = d.data.map(function (r) { return { step: +r.step, cash: +r.cash, label: r.label, time: r.time }; });
+    var start = rows[0].cash;
+    var W = el.clientWidth, H = 240, m = { t: 14, r: 18, b: 30, l: 50 };
+    var x = d3.scaleLinear().domain([0, rows.length - 1]).range([m.l, W - m.r]);
+    var ext = d3.extent(rows, function (r) { return r.cash; });
+    var y = d3.scaleLinear().domain([Math.min(ext[0], start) - 1, Math.max(ext[1], start) + 1]).nice().range([H - m.b, m.t]);
+    var svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Line chart of the bot’s cash after each settled bet, from ' + F.money(start) + ' to ' + F.money(rows[rows.length - 1].cash));
+    var gid = 'kb-grad-' + Math.random().toString(36).slice(2, 8);
+    var grad = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+    grad.append('stop').attr('offset', '0%').style('stop-color', dash.colors[0]).style('stop-opacity', .35);
+    grad.append('stop').attr('offset', '100%').style('stop-color', dash.colors[0]).style('stop-opacity', 0);
+    svg.append('g').attr('class', 'grid').attr('transform', 'translate(' + m.l + ',0)')
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat('')).call(function (g) { g.select('.domain').remove(); });
+    svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return '$' + v; }))
+      .call(function (g) { g.select('.domain').remove(); });
+    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')')
+      .call(d3.axisBottom(x).ticks(Math.min(rows.length - 1, Math.floor(W / 50))).tickFormat(function (v) { return v === 0 ? 'start' : 'bet ' + v; }));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(start)).attr('y2', y(start))
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    svg.append('path').datum(rows).attr('d', d3.area().x(function (r) { return x(r.step); }).y0(y(start)).y1(function (r) { return y(r.cash); }))
+      .style('fill', 'url(#' + gid + ')');
+    var path = svg.append('path').datum(rows).attr('d', d3.line().x(function (r) { return x(r.step); }).y(function (r) { return y(r.cash); }))
+      .style('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2.5).attr('stroke-linejoin', 'round');
+    if (!el.dataset.kbPlayed && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      el.dataset.kbPlayed = '1';
+      var L = path.node().getTotalLength();
+      path.attr('stroke-dasharray', L + ' ' + L).attr('stroke-dashoffset', L).transition().duration(1400).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0)
+        .on('end', function () { path.attr('stroke-dasharray', null); });
+    }
+    var tip = d3.select(el).append('div').attr('class', 'kb-tip').style('display', 'none');
+    svg.selectAll('circle').data(rows).join('circle')
+      .attr('cx', function (r) { return x(r.step); }).attr('cy', function (r) { return y(r.cash); }).attr('r', 5)
+      .style('fill', function (r, i) { return i === 0 ? 'var(--color-fg-muted)' : (r.cash >= rows[i - 1].cash ? 'var(--color-ok)' : 'var(--color-bad)'); })
+      .style('stroke', 'var(--color-panel)').attr('stroke-width', 2)
+      .on('pointerenter pointermove', function (ev, r) {
+        var i = rows.indexOf(r), ch = i ? r.cash - rows[i - 1].cash : 0;
+        tip.style('display', null).replaceChildren();
+        tip.append('b').text(F.money(r.cash));
+        tip.append('span').text(i === 0 ? 'Starting stake' : r.label + ' · ' + F.signed(ch));
+        var p = d3.pointer(ev, el); tipAt(el, tip, p[0], p[1]);
+      })
+      .on('pointerleave', function () { tip.style('display', 'none'); });
+    var last = rows[rows.length - 1];
+    svg.append('text').attr('x', x(last.step)).attr('y', y(last.cash) - 12).attr('text-anchor', 'end')
+      .style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text(F.money(last.cash));
+  });
+
+  dash.draw('trades', function (el) {
+    var d = dash.data('trades');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok' || !d.data.length) { failNote(el, d); return; }
+    el.replaceChildren();
+    var rows = d.data.map(function (r) { return Object.assign({}, r, { pnl: +r.pnl }); });
+    var W = el.clientWidth, bh = 24, m = { t: 6, r: 56, b: 6 };
+    var H = m.t + m.b + rows.length * bh;
+    var svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Bars showing profit or loss of each real bet');
+    var probe = svg.append('g').selectAll('text').data(rows).join('text').style('font-size', 'var(--cds-font-size-caption)').text(function (r) { return r.city; });
+    var lw = d3.max(probe.nodes(), function (n) { return n.getComputedTextLength(); }) || 80;
+    probe.remove();
+    var l = lw + 12 + 48;
+    var lim = d3.max(rows, function (r) { return Math.abs(r.pnl); });
+    var x = d3.scaleLinear().domain([-lim, lim]).range([l, W - m.r]);
+    var y = d3.scaleBand().domain(rows.map(function (r) { return r.id; })).range([m.t, H - m.b]).padding(.28);
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    svg.selectAll('text.kb-city').data(rows).join('text').attr('class', 'kb-city')
+      .attr('x', 0).attr('y', function (r) { return y(r.id) + y.bandwidth() / 2; }).attr('dy', '.35em')
+      .style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text(function (r) { return r.city; });
+    var tip = d3.select(el).append('div').attr('class', 'kb-tip').style('display', 'none');
+    var reduce = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches || el.dataset.kbPlayed;
+    el.dataset.kbPlayed = '1';
+    var bars = svg.selectAll('rect').data(rows).join('rect')
+      .attr('y', function (r) { return y(r.id); }).attr('height', y.bandwidth()).attr('rx', 3)
+      .style('fill', function (r) { return r.pnl >= 0 ? 'var(--color-ok)' : 'var(--color-bad)'; })
+      .attr('x', x(0)).attr('width', 0)
+      .on('pointerenter pointermove', function (ev, r) {
+        tip.style('display', null).replaceChildren();
+        tip.append('b').text(r.city + ': ' + r.outcome + ' ' + F.signed(r.pnl));
+        tip.append('span').text(r.bet + ' · ' + r.contracts + ' contracts at ' + r.price_cents + '¢');
+        var p = d3.pointer(ev, el); tipAt(el, tip, p[0], p[1]);
+      })
+      .on('pointerleave', function () { tip.style('display', 'none'); });
+    var fx = function (r) { return Math.min(x(0), x(r.pnl)); }, fw = function (r) { return Math.abs(x(r.pnl) - x(0)); };
+    if (reduce) bars.attr('x', fx).attr('width', fw);
+    else bars.transition().duration(900).delay(function (r, i) { return i * 70; }).ease(d3.easeCubicOut).attr('x', fx).attr('width', fw);
+    svg.selectAll('text.kb-val').data(rows).join('text').attr('class', 'kb-val')
+      .attr('x', function (r) { return r.pnl >= 0 ? x(r.pnl) + 6 : x(r.pnl) - 6; })
+      .attr('text-anchor', function (r) { return r.pnl >= 0 ? 'start' : 'end'; })
+      .attr('y', function (r) { return y(r.id) + y.bandwidth() / 2; }).attr('dy', '.35em')
+      .style('font-size', 'var(--cds-font-size-caption)').style('font-variant-numeric', 'tabular-nums')
+      .style('fill', function (r) { return r.pnl >= 0 ? 'var(--color-ok)' : 'var(--color-bad)'; })
+      .text(function (r) { return F.signed(r.pnl); });
+  });
+
+  dash.draw('research', function (el) {
+    var d = dash.data('research');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok') { failNote(el, d); return; }
+    var cls = { FAIL: 'is-fail', PASS: 'is-pass', WATCH: 'is-watch', TESTING: 'is-testing' };
+    var word = { FAIL: 'No edge', PASS: 'Passed', WATCH: 'Watch only', TESTING: 'Testing now' };
+    el.replaceChildren.apply(el, d.data.map(function (r, i) {
+      var c = document.createElement('article'); c.className = 'kb-test';
+      function mk(tag, klass, field, text) {
+        var e = document.createElement(tag); if (klass) e.className = klass;
+        if (field) { e.dataset.source = 'research'; e.dataset.field = field; e.dataset.row = String(i); }
+        e.textContent = text; return e;
+      }
+      c.append(mk('span', 'kb-area', 'area', r.area), mk('h3', '', 'test', r.test),
+        mk('span', 'kb-chip ' + (cls[r.verdict] || ''), 'verdict', word[r.verdict] || r.verdict));
+      if (r.return_pct != null && r.return_pct !== '') {
+        var ret = document.createElement('div'); ret.className = 'kb-ret';
+        var v = mk('span', +r.return_pct >= 0 ? 'is-good' : 'is-bad', 'return_pct', F.pct(+r.return_pct));
+        var s = document.createElement('small');
+        s.append('on ', mk('span', '', 'trades', d3.format(',')(+r.trades)), ' test bets');
+        ret.append(v, s); c.append(ret);
+      }
+      c.append(mk('p', 'kb-note', 'note', r.note));
+      return c;
+    }));
+  });
+
+  dash.draw('picks', function (el) {
+    var d = dash.data('picks');
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    el.replaceChildren.apply(el, d.data.map(function (r) {
+      var tr = document.createElement('tr');
+      [[r.city, ''], [r.bet, ''], [r.price_cents + '¢', 'num'], [r.bot_chance + '%', 'num'], ['+' + (+r.edge_cents).toFixed(1) + '¢', 'num']]
+        .forEach(function (c) { var td = document.createElement('td'); td.textContent = c[0]; if (c[1]) td.className = c[1]; tr.append(td); });
+      return tr;
+    }));
+  });
+})();
+</script>
