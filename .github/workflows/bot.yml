@@ -58,6 +58,15 @@ jobs:
           FORCE_ODDS: ${{ inputs.force_odds && '1' || '' }}
         run: python -u sports.py
 
+      - name: Liquidity rewards (settings in state/lip_config.json)
+        continue-on-error: true      # a rewards failure must never block saving state
+        timeout-minutes: 6
+        env:
+          KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
+          KALSHI_MIN_INTERVAL: "0.25"
+        run: python -u research/lip_live.py
+
       - name: Save state
         if: always()           # record fills even if the run errored afterwards
         run: |

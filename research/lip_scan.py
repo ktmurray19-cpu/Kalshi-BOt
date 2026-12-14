@@ -25,9 +25,10 @@ BUDGET = float(os.environ.get("LIP_BUDGET", "10"))     # dollars per market, one
 
 
 def programs(k):
+    """Active liquidity-reward programs (filtered server-side: the unfiltered list is mostly old ones)."""
     out, cur = [], None
     while True:
-        p = {"limit": 200}
+        p = {"limit": 10000, "status": "active", "type": "liquidity"}
         if cur:
             p["cursor"] = cur
         d = k._req("GET", "/incentive_programs", params=p)
