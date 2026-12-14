@@ -34,6 +34,7 @@ jobs:
           for w in ${{ inputs.which }}; do
             echo "=== $w ==="
             if [ "$w" = crypto_hourly ]; then python -u research/collect_minute.py || true; fi
+            if [ "$w" = crypto_15m ]; then python -u research/collect_15m.py || true; fi
             python -u research/$w.py || echo "research/$w.py failed"
           done
       - name: Save

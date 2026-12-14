@@ -83,7 +83,7 @@ def walk_forward(results, months, warmup=2, min_train=40):
     return log
 
 
-def report(title, results, months, describe, notes, warmup=2):
+def report(title, results, months, describe, notes, warmup=2, unit="months"):
     log = walk_forward(results, months, warmup)
     trades = [t for _, p, test in log for t in test]
     n = len(trades)
@@ -94,8 +94,8 @@ def report(title, results, months, describe, notes, warmup=2):
     passed = n >= GOAL_N and pnl / spent >= GOAL_ROI and active and up / len(active) >= GOAL_MONTH_SHARE
     L = [f"# {title}", ""] + notes + ["",
          f"**Verdict: {'PASS' if passed else 'FAIL'}.** Out-of-sample: {n} trades, return {pnl/spent:+.1%} after fees, "
-         f"t = {score(trades):.1f}, {up} of {len(active)} months profitable. "
-         f"(Goal: >= {GOAL_N} trades, >= +{GOAL_ROI:.0%}, >= {GOAL_MONTH_SHARE:.0%} of months.)", "",
+         f"t = {score(trades):.1f}, {up} of {len(active)} {unit} profitable. "
+         f"(Goal: >= {GOAL_N} trades, >= +{GOAL_ROI:.0%}, >= {GOAL_MONTH_SHARE:.0%} of {unit}.)", "",
          "| test period | settings chosen from earlier periods only | trades | P&L |", "|---|---|---|---|"]
     for m, p, test in log:
         L.append(f"| {m} | {describe(p) if p else 'nothing profitable yet'} | {len(test)} | {sum(t[0] for t in test):+.2f} |")

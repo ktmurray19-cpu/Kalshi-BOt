@@ -59,7 +59,7 @@ def week_of(unix):
     return f"{y}-W{w:02d}"
 
 
-def quote_at(rows, t, max_age=900):
+def quote_at(rows, t, max_age=90):
     best = None
     for r in rows:
         if r[0] <= t:
