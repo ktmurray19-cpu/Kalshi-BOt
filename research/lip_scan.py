@@ -58,14 +58,18 @@ def side_stats(levels, target, df):
 
 
 def books(k, tickers):
-    out = {}
-    for i in range(0, len(tickers), 50):
-        chunk = tickers[i:i + 50]
+    """Order books, 100 per call (Kalshi wants the tickers as repeated query parameters)."""
+    out, warned = {}, False
+    for i in range(0, len(tickers), 100):
+        chunk = tickers[i:i + 100]
         try:
-            d = k._req("GET", "/markets/orderbooks", params={"tickers": ",".join(chunk)}, auth=True)
+            d = k._req("GET", "/markets/orderbooks", params={"tickers": chunk}, auth=True)
             for b in d.get("orderbooks") or []:
                 out[b["ticker"]] = b.get("orderbook_fp") or {}
-        except KalshiError:
+        except KalshiError as e:
+            if not warned:
+                print(f"  batch order books failed, falling back to one at a time: {e}")
+                warned = True
             for t in chunk:
                 try:
                     out[t] = k._req("GET", f"/markets/{t}/orderbook").get("orderbook_fp") or {}
