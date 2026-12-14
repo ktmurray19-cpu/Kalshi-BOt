@@ -17,7 +17,7 @@
    "count": 100,
    "filled": 0,
    "placed_utc": "2026-12-14T23:27:23",
-   "est_usd_day": 6.55,
+   "est_usd_day": 5.48,
    "expire": 1797310800
   }
  },
@@ -83,6 +83,6 @@
   "KXNBANEXTTEAM-27ADAVIS23-NOP",
   "KXSUEZWEEKLY-26DEC20-T330"
  ],
- "last_run": "2026-12-14T23:27:23",
+ "last_run": "2026-12-14T23:30:57",
  "balance": 26.4
 }
