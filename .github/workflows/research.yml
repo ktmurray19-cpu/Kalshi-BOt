@@ -35,6 +35,11 @@ jobs:
             echo "=== $w ==="
             if [ "$w" = crypto_hourly ]; then python -u research/collect_minute.py || true; fi
             if [ "$w" = crypto_15m ]; then python -u research/collect_15m.py || true; fi
+            if [ "$w" = index_daily ]; then
+              SINCE=2025-01-06 OUT_DIR=data/markets NEAR_PCT=0.02 BUDGET_MIN=160 python -u collect.py KXINX KXNASDAQ100 || true
+              SINCE=2026-10-01 python -u research/collect_15m.py KXINX15M || true
+              OUT_MD=state/research_index15m.md python -u research/crypto_15m.py KXINX15M || true
+            fi
             python -u research/$w.py || echo "research/$w.py failed"
           done
       - name: Save

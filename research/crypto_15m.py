@@ -29,6 +29,7 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from research.common import best_trade, calibration, cost_of, norm_cdf, report  # noqa: E402
 from research.crypto_hourly import coinbase_1m, week_of  # noqa: E402
+from research.index_daily import yahoo  # noqa: E402
 
 LEFT = [13, 10, 7, 5, 3, 2]          # minutes left in the 15-minute window
 WINDOWS = [30, 120, 720]
@@ -37,7 +38,7 @@ WEIGHTS = [1.0, 0.75, 0.5]
 EDGES = [0.02, 0.03, 0.05, 0.08]
 SIDES = ["both", "yes", "no"]
 BANDS = [(0.55, 0.7), (0.7, 0.85), (0.85, 0.95), (0.05, 0.15), (0.15, 0.3), (0.3, 0.45)]
-PAIRS = {"KXBTC15M": "BTC-USD", "KXETH15M": "ETH-USD", "KXSOL15M": "SOL-USD"}
+PAIRS = {"KXBTC15M": "BTC-USD", "KXETH15M": "ETH-USD", "KXSOL15M": "SOL-USD", "KXINX15M": "^GSPC"}
 
 
 def quote(rows, t):
@@ -57,9 +58,9 @@ def analyse(series, product):
         return f"# {series}\n\nOnly {len(data)} markets.\n", None
     lo = datetime.fromtimestamp(min(v["open"] for v in data.values()), timezone.utc) - timedelta(hours=13)
     hi = datetime.fromtimestamp(max(v["close"] for v in data.values()), timezone.utc)
-    px = coinbase_1m(product, lo, hi)
-    if len(px) < 5000:
-        return f"# {series}\n\nCoinbase prices unavailable ({len(px)}).\n", None
+    px = yahoo(product, lo, hi, "1m") if product.startswith("^") else coinbase_1m(product, lo, hi)
+    if len(px) < 3000:
+        return f"# {series}\n\nPrices unavailable ({len(px)}).\n", None
     times = [p[0] for p in px]
     lr = [0.0] + [math.log(px[i][1] / px[i - 1][1]) for i in range(1, len(px))]
     cum2 = [0.0]
@@ -171,7 +172,7 @@ def analyse(series, product):
 
 
 def main():
-    names = sys.argv[1:] or list(PAIRS)
+    names = sys.argv[1:] or [p for p in PAIRS if not p.startswith("KXINX")]
     sections, summary = [], ["# 15-minute crypto: summary", "", "| market | formula | formula with handicap | market-only |",
                              "|---|---|---|---|"]
     for s in names:
@@ -181,7 +182,7 @@ def main():
             f = lambda x: "PASS" if x else "FAIL"  # noqa: E731
             summary.append(f"| {s} | {f(v['lag0'])} | {f(v['lag1'])} | {f(v['market'])} |")
     doc = "\n".join(summary) + "\n\n" + "\n\n".join(sections)
-    open("state/research_crypto_15m.md", "w").write(doc)
+    open(os.environ.get("OUT_MD", "state/research_crypto_15m.md"), "w").write(doc)
     print(doc[:10000])
 
 

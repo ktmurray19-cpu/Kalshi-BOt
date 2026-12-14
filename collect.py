@@ -79,6 +79,18 @@ def has_prices(candles: dict) -> bool:
     return any(r[1] is not None for rows in candles.values() for r in rows)
 
 
+NEAR_PCT = float(os.environ.get("NEAR_PCT", "0"))   # >0: for archived markets, only strikes this close to the settle value
+
+
+def near(m: dict) -> bool:
+    v = f_or(m.get("expiration_value"), None)
+    ks = [f_or(m.get(x), None) for x in ("floor_strike", "cap_strike")]
+    ks = [x for x in ks if x]
+    if not NEAR_PCT or not v or not ks:
+        return True
+    return any(abs(x / v - 1) <= NEAR_PCT for x in ks)
+
+
 def candles(k: Kalshi, series: str, event: str, ms: list[dict]) -> dict:
     start = min(ts(m["open_time"]) for m in ms) - 3600
     end = max(ts(m["close_time"]) for m in ms) + 3600
@@ -89,6 +101,9 @@ def candles(k: Kalshi, series: str, event: str, ms: list[dict]) -> dict:
         return out
     # Markets settled before Kalshi's archive cutoff are served one at a time from /historical.
     for m in ms:
+        if not near(m):
+            out[m["ticker"]] = []
+            continue
         try:
             h = k._req("GET", f"/historical/markets/{m['ticker']}/candlesticks", params=q)
             out[m["ticker"]] = parse(h.get("candlesticks"))
