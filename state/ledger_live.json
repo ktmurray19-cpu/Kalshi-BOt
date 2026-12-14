@@ -2,25 +2,7 @@
   "start_bankroll": 20.0,
   "cash": 22.03,
   "halted": false,
-  "open": [
-    {
-      "opened_utc": "2026-12-13T01:23:09+00:00",
-      "mode": "LIVE",
-      "event": "KXHIGHTSFO-26DEC13",
-      "city_key": "KSFO-2026-12-13",
-      "ticker": "KXHIGHTSFO-26DEC13-B57.5",
-      "label": "57\u00b0 to 58\u00b0",
-      "side": "no",
-      "count": 3,
-      "price": 0.37,
-      "fee": 0.05,
-      "cost": 1.16,
-      "q": 0.5549,
-      "edge": 0.1682,
-      "mu": 57.0,
-      "sigma": 3.03
-    }
-  ],
+  "open": [],
   "closed": [
     {
       "opened_utc": "2026-12-13T01:23:09+00:00",
@@ -189,6 +171,27 @@
       "payout": 0.0,
       "pnl": -1.59,
       "closed_utc": "2026-12-14T14:30:40+00:00"
+    },
+    {
+      "opened_utc": "2026-12-13T01:23:09+00:00",
+      "mode": "LIVE",
+      "event": "KXHIGHTSFO-26DEC13",
+      "city_key": "KSFO-2026-12-13",
+      "ticker": "KXHIGHTSFO-26DEC13-B57.5",
+      "label": "57\u00b0 to 58\u00b0",
+      "side": "no",
+      "count": 3,
+      "price": 0.37,
+      "fee": 0.05,
+      "cost": 1.16,
+      "q": 0.5549,
+      "edge": 0.1682,
+      "mu": 57.0,
+      "sigma": 3.03,
+      "result": "yes",
+      "payout": 0.0,
+      "pnl": -1.16,
+      "closed_utc": "2026-12-14T15:30:29+00:00"
     }
   ]
 }
