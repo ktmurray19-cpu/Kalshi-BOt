@@ -1,0 +1,160 @@
+"""Live, small-money test: bet the 15-minute crypto markets with the fair-value formula.
+
+User asked for this knowing the backtest lost money on average; it is capped at BUDGET dollars.
+Rule (the best whole-period settings from research/crypto_15m.py, BTC: +7.8% in-sample,
+not confirmed out-of-sample):
+  - when about 10 minutes are left in a 15-minute market
+  - fair = N( ln(spot / target) / (vol * sqrt(time left)) ), vol from the last 120 one-minute returns
+  - blend: 50% formula + 50% Kalshi's own mid price
+  - buy 1 contract of whichever side (YES or NO) has the bigger edge, if edge >= MIN_EDGE after the fee
+  - immediate-or-cancel at the asking price: we either get it now or not at all
+Stops when BUDGET is spent. Logs to state/crypto_live.csv and state/crypto_live.md.
+"""
+import csv
+import math
+import os
+import sys
+import time
+from datetime import datetime, timezone
+
+import requests
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import config  # noqa: E402
+from kalshi import Kalshi, KalshiError, f_or  # noqa: E402
+from research.common import norm_cdf, ts  # noqa: E402
+
+PAIRS = {"KXBTC15M": "BTC-USD", "KXETH15M": "ETH-USD", "KXSOL15M": "SOL-USD"}
+BUDGET = float(os.environ.get("BUDGET", "7"))
+RUN_MIN = float(os.environ.get("RUN_MIN", "180"))
+MIN_EDGE = float(os.environ.get("MIN_EDGE", "0.02"))
+WEIGHT, VOL_MIN, LEFT = 0.5, 120, (9.5 * 60, 10.5 * 60)
+LOG, MD = "state/crypto_live.csv", "state/crypto_live.md"
+FIELDS = ["ticker", "close_utc", "side", "price", "fee", "fair", "kalshi_mid", "edge", "result", "pnl"]
+
+
+def fee(p):
+    return math.ceil(config.FEE_RATE * p * (1 - p) * 100 - 1e-9) / 100
+
+
+def coinbase(product):
+    """(spot, per-second vol) from Coinbase: last trade and the last VOL_MIN one-minute closes."""
+    spot = float(requests.get(f"https://api.exchange.coinbase.com/products/{product}/ticker", timeout=10).json()["price"])
+    c = requests.get(f"https://api.exchange.coinbase.com/products/{product}/candles",
+                     params={"granularity": 60}, timeout=10).json()          # newest first, up to 300
+    closes = [float(x[4]) for x in sorted(c[:VOL_MIN + 1])]
+    r = [math.log(closes[i] / closes[i - 1]) for i in range(1, len(closes))]
+    vol = math.sqrt(sum(x * x for x in r) / len(r) / 60.0)
+    return spot, vol
+
+
+def decide(spot, vol, target, secs_left, yes_bid, yes_ask, min_edge=MIN_EDGE):
+    """Returns (side, price, fair_yes, mid, edge) or None."""
+    if not (0 < yes_bid < yes_ask < 1) or vol <= 0:
+        return None
+    tau = max(secs_left - 40, 20)                    # the final value is a 60-second average
+    fair = norm_cdf(math.log(spot / target) / (vol * math.sqrt(tau)))
+    mid = (yes_bid + yes_ask) / 2
+    best = None
+    for side, price, q in (("yes", yes_ask, WEIGHT * fair + (1 - WEIGHT) * mid),
+                           ("no", 1 - yes_bid, WEIGHT * (1 - fair) + (1 - WEIGHT) * (1 - mid))):
+        if not (config.PRICE_MIN <= price <= config.PRICE_MAX):
+            continue
+        edge = q - price - fee(price)
+        if min_edge <= edge <= config.MAX_EDGE and (best is None or edge > best[4]):
+            best = (side, round(price, 2), fair, mid, edge)
+    return best
+
+
+def write_row(row):
+    os.makedirs("state", exist_ok=True)
+    new = not os.path.exists(LOG)
+    with open(LOG, "a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        if new:
+            w.writeheader()
+        w.writerow(row)
+
+
+def summary():
+    rows = list(csv.DictReader(open(LOG))) if os.path.exists(LOG) else []
+    done = [r for r in rows if r["result"] in ("yes", "no")]
+    spent = sum(float(r["price"]) + float(r["fee"]) for r in rows)
+    pnl = sum(float(r["pnl"]) for r in done)
+    wins = sum(1 for r in done if float(r["pnl"]) > 0)
+    L = ["# Live crypto bets with the formula (15-minute markets)", "",
+         f"Updated {datetime.now(timezone.utc).isoformat(timespec='seconds')}", "",
+         f"- bets: {len(rows)}, settled {len(done)}, won {wins}",
+         f"- spent ${spent:.2f} (budget ${BUDGET:.2f})",
+         f"- profit/loss so far: ${pnl:+.2f}", "",
+         "| market | bought | price | formula said YES | Kalshi mid | result | P&L |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {r['ticker']} | {r['side'].upper()} | {float(r['price']):.2f} | {float(r['fair']):.2f} | "
+          f"{float(r['kalshi_mid']):.2f} | {r['result'] or 'pending'} | {r['pnl'] or ''} |" for r in rows]
+    open(MD, "w").write("\n".join(L) + "\n")
+    print("\n".join(L[:8]))
+
+
+def main():
+    k = Kalshi.from_env()
+    if not k.authed:
+        sys.exit("no API key")
+    end, spent, seen, open_bets = time.time() + RUN_MIN * 60, 0.0, set(), {}
+    while True:
+        now = time.time()
+        if now > end and not open_bets:
+            break
+        if now > end + 20 * 60:
+            print("giving up waiting for settlement")
+            break
+        try:
+            if now <= end and spent < BUDGET:
+                for series, product in PAIRS.items():
+                    d = k._req("GET", "/markets", params={"series_ticker": series, "status": "open", "limit": 20})
+                    ms = [m for m in d.get("markets") or [] if ts(m["close_time"]) > now]
+                    if not ms:
+                        continue
+                    m = min(ms, key=lambda m: ts(m["close_time"]))
+                    tk, close = m["ticker"], ts(m["close_time"])
+                    left = close - time.time()
+                    if tk in seen or not (LEFT[0] <= left <= LEFT[1]):
+                        continue
+                    seen.add(tk)
+                    m = k.market(tk)
+                    target = f_or(m.get("floor_strike"), 0)
+                    spot, vol = coinbase(product)
+                    yb, ya = f_or(m.get("yes_bid_dollars"), 0), f_or(m.get("yes_ask_dollars"), 0)
+                    pick = decide(spot, vol, target, left, yb, ya) if target else None
+                    if not pick:
+                        print(f"{tk}: no bet (target {target}, spot {spot:.2f}, bid/ask {yb}/{ya})")
+                        continue
+                    side, price, fair, mid, edge = pick
+                    if spent + price + fee(price) > BUDGET:
+                        continue
+                    r = k.buy(tk, side, 1, price)
+                    if f_or(r.get("fill_count") or r.get("fill_count_fp"), 0) < 1:
+                        print(f"{tk}: {side} @ {price} not filled")
+                        continue
+                    spent += price + fee(price)
+                    open_bets[tk] = {"ticker": tk, "close_utc": datetime.fromtimestamp(close, timezone.utc).isoformat(timespec="seconds"),
+                                     "side": side, "price": price, "fee": fee(price), "fair": round(fair, 3),
+                                     "kalshi_mid": round(mid, 3), "edge": round(edge, 3), "close": close}
+                    print(f"{tk}: BOUGHT {side.upper()} @ {price} (formula YES {fair:.2f}, Kalshi {mid:.2f}), spent ${spent:.2f}")
+            for tk, b in list(open_bets.items()):
+                if time.time() < b["close"] + 30:
+                    continue
+                res = k.market(tk).get("result")
+                if res not in ("yes", "no"):
+                    continue
+                b["result"] = res
+                b["pnl"] = round((1.0 if res == b["side"] else 0.0) - b["price"] - b["fee"], 2)
+                write_row({f: b.get(f, "") for f in FIELDS})
+                print(f"{tk}: settled {res}, P&L ${b['pnl']:+.2f}")
+                open_bets.pop(tk)
+        except (KalshiError, requests.RequestException, KeyError, ValueError) as e:
+            print(f"  error: {e}")
+        time.sleep(10)
+    summary()
+
+
+if __name__ == "__main__":
+    main()
