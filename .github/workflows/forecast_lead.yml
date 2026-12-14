@@ -1,0 +1,48 @@
+name: forecast-lead-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      lead:
+        description: "Forecast age in days (2 = issued ~48h before, no look-ahead possible)"
+        default: "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast-lead
+  cancel-in-progress: false
+
+jobs:
+  lead:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download older forecasts
+        continue-on-error: true
+        env:
+          LEAD: ${{ inputs.lead }}
+        run: python -u forecast_hist.py
+      - name: Walk-forward search on older forecasts
+        if: always()
+        env:
+          FORECAST_FILE: data/forecast_hist_d${{ inputs.lead }}.json
+          OPT_OUT: state/optimize_d${{ inputs.lead }}.md
+        run: python -u optimize.py
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "weather-bot"
+          git config user.email "weather-bot@users.noreply.github.com"
+          git add -A data state/optimize_d*.md
+          if ! git diff --cached --quiet; then
+            git commit -m "backtest: lead-${{ inputs.lead }} forecast test"
+            for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 10; done
+          fi

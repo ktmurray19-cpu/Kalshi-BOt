@@ -27,7 +27,7 @@ GOAL_ROI, GOAL_N, GOAL_MONTH_SHARE = 0.03, 300, 2 / 3
 WARMUP_MONTHS = 3
 MIN_TRAIN_TRADES = 60
 COUNT = 4
-OUT = "state/optimize.md"
+OUT = os.environ.get("OPT_OUT", "state/optimize.md")
 
 SCALES = [0.4, 0.5, 0.6, 0.75, 0.9, 1.0, 1.25]
 WEIGHTS = [0.25, 0.5, 0.75, 1.0]
@@ -237,7 +237,7 @@ def main():
         L += sec
         verdicts.append(("price-only", ok, s))
 
-    if os.path.exists("data/forecast_hist.json"):
+    if os.path.exists(os.environ.get("FORECAST_FILE", "data/forecast_hist.json")):
         import backtest_model as bm
         days = bm.city_days()
         if days:

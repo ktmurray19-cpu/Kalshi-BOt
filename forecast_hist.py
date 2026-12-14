@@ -19,8 +19,11 @@ import requests
 import config
 from weather import event_date
 
-OUT = "data/forecast_hist.json"
-MODELS = ["gfs_seamless", "ecmwf_ifs025", "icon_seamless", "gem_seamless"]
+LEAD = os.environ.get("LEAD", "1")          # forecast age in days: 1 = issued ~24h earlier, 2 = ~48h
+FIELD = f"temperature_2m_previous_day{LEAD}"
+OUT = "data/forecast_hist.json" if LEAD == "1" else f"data/forecast_hist_d{LEAD}.json"
+MODELS = (["gfs_seamless", "ecmwf_ifs025", "icon_seamless", "gem_seamless"] if LEAD == "1"
+          else ["gfs_seamless", "ecmwf_ifs025"])
 API = "https://previous-runs-api.open-meteo.com/v1/forecast"
 
 
@@ -86,14 +89,14 @@ def main():
             per_day = defaultdict(list)
             for a, b in chunks(start, end):
                 try:
-                    j = get(API, {"latitude": lat, "longitude": lon, "hourly": "temperature_2m_previous_day1",
+                    j = get(API, {"latitude": lat, "longitude": lon, "hourly": FIELD,
                                   "models": model, "temperature_unit": "fahrenheit", "timezone": "GMT",
                                   "start_date": a, "end_date": b})
                 except RuntimeError as e:
                     print(f"  {s} {model} {a}: {e}")
                     continue
                 h = j.get("hourly") or {}
-                for t, v in zip(h.get("time", []), h.get("temperature_2m_previous_day1", [])):
+                for t, v in zip(h.get("time", []), h.get(FIELD, [])):
                     if v is None:
                         continue
                     local = datetime.fromisoformat(t).replace(tzinfo=timezone.utc) + std   # local standard time

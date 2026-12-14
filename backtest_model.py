@@ -41,7 +41,7 @@ def book_at(cs, cut):
 
 
 def city_days():
-    fh = json.load(open("data/forecast_hist.json"))
+    fh = json.load(open(os.environ.get("FORECAST_FILE", "data/forecast_hist.json")))
     out = []
     for s, info in fh.items():
         path = f"data/hist/{s}.json.gz"
