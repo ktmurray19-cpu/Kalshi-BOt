@@ -1,0 +1,23 @@
+name: quick-bet
+on:
+  workflow_dispatch:
+    inputs:
+      ticker: {description: "Market ticker"}
+      side: {description: "yes or no"}
+      dollars: {description: "Dollars to spend", default: "1"}
+jobs:
+  bet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - env:
+          KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
+          TICKER: ${{ inputs.ticker }}
+          SIDE: ${{ inputs.side }}
+          DOLLARS: ${{ inputs.dollars }}
+        run: python -u research/quick_bet.py
