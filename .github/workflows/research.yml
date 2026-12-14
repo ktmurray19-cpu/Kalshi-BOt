@@ -26,9 +26,14 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Run research
+        env:
+          KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
+          KALSHI_MIN_INTERVAL: "0.12"
         run: |
           for w in ${{ inputs.which }}; do
             echo "=== $w ==="
+            if [ "$w" = crypto_hourly ]; then python -u research/collect_minute.py || true; fi
             python -u research/$w.py || echo "research/$w.py failed"
           done
       - name: Save
