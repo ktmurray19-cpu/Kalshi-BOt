@@ -11,10 +11,12 @@ not confirmed out-of-sample):
 Stops when BUDGET is spent. Logs to state/crypto_live.csv and state/crypto_live.md.
 """
 import csv
+import json
 import math
 import os
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 
 import requests
@@ -67,6 +69,17 @@ def decide(spot, vol, target, secs_left, yes_bid, yes_ask, min_edge=MIN_EDGE):
     return best
 
 
+def transfer(k, dollars, to_shard, from_shard=0):
+    """Move cash between Kalshi's exchange shards (crypto markets trade on their own shard,
+    and API orders are not funded automatically)."""
+    body = {"source": "event_contract", "destination": "event_contract", "amount": int(round(dollars * 10000)),
+            "source_exchange_shard": from_shard, "destination_exchange_shard": to_shard,
+            "client_transfer_id": str(uuid.uuid4())}
+    r = k._req("POST", "/portfolio/intra_exchange_instance_transfer", body=body, auth=True)
+    print(f"  moved ${dollars:.2f} from shard {from_shard} to shard {to_shard}: {json.dumps(r)[:200]}")
+    return r
+
+
 def write_row(row):
     os.makedirs("state", exist_ok=True)
     new = not os.path.exists(LOG)
@@ -100,6 +113,8 @@ def main():
     if not k.authed:
         sys.exit("no API key")
     end, spent, seen, open_bets = time.time() + RUN_MIN * 60, 0.0, set(), {}
+    funded = {}            # shard -> dollars we moved there
+    done_bets = []
     while True:
         now = time.time()
         if now > end and not open_bets:
@@ -122,6 +137,10 @@ def main():
                         continue
                     seen.add(tk)
                     m = k.market(tk)
+                    shard = int(m.get("exchange_index") or 0)
+                    if shard and shard not in funded:
+                        transfer(k, BUDGET, shard)
+                        funded[shard] = BUDGET
                     target = f_or(m.get("floor_strike"), 0)
                     spot, vol = coinbase(product)
                     yb, ya = f_or(m.get("yes_bid_dollars"), 0), f_or(m.get("yes_ask_dollars"), 0)
@@ -141,7 +160,7 @@ def main():
                     spent += n * (price + fee(price))
                     open_bets[tk] = {"ticker": tk, "close_utc": datetime.fromtimestamp(close, timezone.utc).isoformat(timespec="seconds"),
                                      "side": side, "count": n, "price": price, "fee": fee(price), "fair": round(fair, 3),
-                                     "kalshi_mid": round(mid, 3), "edge": round(edge, 3), "close": close}
+                                     "kalshi_mid": round(mid, 3), "edge": round(edge, 3), "close": close, "shard": shard}
                     print(f"{tk}: BOUGHT {n} {side.upper()} @ {price} (formula YES {fair:.2f}, Kalshi {mid:.2f}), spent ${spent:.2f}")
             for tk, b in list(open_bets.items()):
                 if time.time() < b["close"] + 30:
@@ -152,11 +171,22 @@ def main():
                 b["result"] = res
                 b["pnl"] = round(b["count"] * ((1.0 if res == b["side"] else 0.0) - b["price"] - b["fee"]), 2)
                 write_row({f: b.get(f, "") for f in FIELDS})
+                done_bets.append(b)
                 print(f"{tk}: settled {res}, P&L ${b['pnl']:+.2f}")
                 open_bets.pop(tk)
         except (KalshiError, requests.RequestException, KeyError, ValueError) as e:
             print(f"  error: {e}")
         time.sleep(10)
+    # move what is left on the crypto shard back to the main balance
+    for shard, sent in funded.items():
+        back = sent - sum(r["count"] * (r["price"] + r["fee"]) for r in done_bets if r["shard"] == shard) \
+            + sum(r["count"] for r in done_bets if r["shard"] == shard and r["result"] == r["side"])
+        back -= sum(b["count"] * (b["price"] + b["fee"]) for b in open_bets.values() if b["shard"] == shard)
+        try:
+            if back >= 0.01:
+                transfer(k, math.floor(back * 100) / 100, 0, from_shard=shard)
+        except KalshiError as e:
+            print(f"  could not move ${back:.2f} back from shard {shard}: {e}")
     summary()
 
 
