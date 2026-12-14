@@ -12,10 +12,10 @@ k = Kalshi.from_env()
 tk, side, dollars = os.environ["TICKER"], os.environ["SIDE"], float(os.environ["DOLLARS"])
 m = k.market(tk)
 yb, ya = f_or(m.get("yes_bid_dollars"), 0), f_or(m.get("yes_ask_dollars"), 0)
-price = round(ya if side == "yes" else 1 - yb, 2)
+price = min(round((ya if side == "yes" else 1 - yb) + 0.03, 2), 0.95)   # 3c cushion: IOC fills at the best price available
 n = max(1, math.floor(dollars / (price + fee(price))))
 shard = int(m.get("exchange_index") or 0)
 if shard:
-    transfer(k, round(n * (price + fee(price)) + 0.02, 2), shard)
+    transfer(k, max(round(n * (price + fee(price)) + 0.02 - float(os.environ.get("ALREADY", 0)), 2), 0.01), shard)
 r = k.buy(tk, side, n, price)
 print(f"{tk}: asked for {n} {side.upper()} @ {price}, filled {r.get('fill_count')}, response {str(r)[:300]}")
