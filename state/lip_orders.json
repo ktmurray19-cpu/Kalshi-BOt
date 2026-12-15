@@ -1,14 +1,24 @@
 {
  "orders": {
-  "KXNEXTTEAMNFL-26THILL-MIN": {
-   "order_id": "01a277f7-9520-76f5-bbf1-16fc0d65b018",
-   "side": "yes",
-   "price": 0.01,
-   "count": 500,
+  "KXTRUMPACT-26DEC13-T1": {
+   "order_id": "01a27813-5e68-797d-b335-96c1cf9c94eb",
+   "side": "no",
+   "price": 0.02,
+   "count": 250,
    "filled": 0,
-   "placed_utc": "2026-12-15T04:30:42",
-   "est_usd_day": 1.72,
-   "expire": 1797483600
+   "placed_utc": "2026-12-15T05:01:04",
+   "est_usd_day": 6.39,
+   "expire": 1797397200
+  },
+  "KXHORMUZPEAK-26DEC20-T10": {
+   "order_id": "01a27813-5e68-77e8-a9f3-b9baaa2ea03e",
+   "side": "yes",
+   "price": 0.05,
+   "count": 100,
+   "filled": 0,
+   "placed_utc": "2026-12-15T05:01:04",
+   "est_usd_day": 4.46,
+   "expire": 1797397200
   }
  },
  "filled": {
@@ -79,6 +89,6 @@
   "KXNBANEXTTEAM-27ADAVIS23-NOP",
   "KXSUEZWEEKLY-26DEC20-T330"
  ],
- "last_run": "2026-12-15T04:30:42",
+ "last_run": "2026-12-15T05:01:04",
  "balance": 30.07
 }
