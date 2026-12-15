@@ -30,6 +30,7 @@ PAIRS = {"KXBTC15M": "BTC-USD", "KXETH15M": "ETH-USD", "KXSOL15M": "SOL-USD"}
 BUDGET = float(os.environ.get("BUDGET", "7"))
 RUN_MIN = float(os.environ.get("RUN_MIN", "180"))
 MIN_EDGE = float(os.environ.get("MIN_EDGE", "0.02"))
+MAX_LOSS = float(os.environ.get("MAX_LOSS", "3"))      # stop betting once settled losses reach this
 WEIGHT, VOL_MIN, LEFT = 0.5, 120, (9.5 * 60, 10.5 * 60)
 LOG, MD = "state/crypto_live.csv", "state/crypto_live.md"
 NOW = os.environ.get("MODE", "") == "now"      # bet the current markets immediately, split BUDGET evenly
@@ -123,7 +124,8 @@ def main():
             print("giving up waiting for settlement")
             break
         try:
-            if now <= end and spent < BUDGET and not (NOW and len(seen) >= len(PAIRS)):
+            pnl = sum(b["pnl"] for b in done_bets)
+            if now <= end and spent < BUDGET and pnl > -MAX_LOSS and not (NOW and len(seen) >= len(PAIRS)):
                 for series, product in PAIRS.items():
                     d = k._req("GET", "/markets", params={"series_ticker": series, "status": "open", "limit": 20})
                     ms = [m for m in d.get("markets") or [] if ts(m["close_time"]) > now]

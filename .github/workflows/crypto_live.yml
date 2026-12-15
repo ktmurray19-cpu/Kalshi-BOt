@@ -9,6 +9,9 @@ on:
       run_min:
         description: "Minutes to keep looking for bets"
         default: "180"
+      max_loss:
+        description: "Stop betting once settled losses reach this many dollars"
+        default: "3"
       mode:
         description: "now = bet the current markets right away, budget split evenly; blank = wait for the formula's edge"
         default: ""
@@ -38,6 +41,7 @@ jobs:
           BUDGET: ${{ inputs.budget }}
           RUN_MIN: ${{ inputs.run_min }}
           MODE: ${{ inputs.mode }}
+          MAX_LOSS: ${{ inputs.max_loss }}
           KALSHI_MIN_INTERVAL: "0.3"
         run: python -u research/crypto_live.py
       - name: Save
