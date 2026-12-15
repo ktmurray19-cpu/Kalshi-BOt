@@ -1,27 +1,27 @@
 # Getting paid to leave waiting orders (Kalshi liquidity rewards)
 
-Last run 2026-12-15T05:01:04 UTC. Mode: LIVE. Cash on Kalshi: $30.07.
+Last run 2026-12-15T05:30:44 UTC. Mode: LIVE. Cash on Kalshi: $30.07.
 
-- orders resting now: 2, cash reserved $10.00
-- estimated rewards if the books stay as they are: $10.85/day
+- orders resting now: 2, cash reserved $9.96
+- estimated rewards if the books stay as they are: $10.20/day
 - markets where an order filled (we hold contracts, and stop quoting there): 1, cost $5.00
 - rewards are paid by Kalshi after each program period ends (usually weekly), only if our share is $1 or more
 
 | market | what it asks | side | price | contracts | cash | our share | est. $/day | closes |
 |---|---|---|---|---|---|---|---|---|
-| KXTRUMPACT-26DEC13-T1 | Will there be at least 1 presidential action in the week of  At least 1 | no | 0.02 | 250 | $5.00 | 13% | $6.39 | 2026-12-20 |
-| KXHORMUZPEAK-26DEC20-T10 | Will the highest single-day number of transit calls through  Above 10 | yes | 0.05 | 100 | $5.00 | 9% | $4.46 | 2026-12-22 |
+| KXRT-AVE-87 | Avengers: Doomsday Rotten Tomatoes score? Above 87 | yes | 0.08 | 62 | $4.96 | 11% | $5.43 | 2026-12-21 |
+| KXRT-AVE-90 | Avengers: Doomsday Rotten Tomatoes score? Above 90 | yes | 0.04 | 125 | $5.00 | 10% | $4.77 | 2026-12-21 |
 
 Next best candidates:
 
-- KXRT-AVE-85 yes @ 0.14: $3.57/day
-- KXHORMUZPEAK-26DEC20-T3 no @ 0.07: $3.30/day
-- KXRT-AVE-90 yes @ 0.06: $2.67/day
-- KXHORMUZWEEKLY-26DEC20-T13 no @ 0.09: $2.57/day
-- KXHORMUZWEEKLY-26DEC20-T35 yes @ 0.05: $2.30/day
-- KXNEXTTEAMNFL-26THILL-MIN yes @ 0.01: $1.96/day
-- KXTRUMPACT-26DEC13-T8 yes @ 0.10: $1.95/day
-- KXRT-AVE-87 yes @ 0.11: $1.76/day
+- KXRT-AVE-85 yes @ 0.12: $4.32/day
+- KXSUEZWEEKLY-26DEC20-T350 yes @ 0.04: $3.85/day
+- KXHORMUZPEAK-26DEC20-T10 yes @ 0.05: $3.56/day
+- KXRT-AVE-82 yes @ 0.22: $3.03/day
+- KXHORMUZWEEKLY-26DEC20-T35 yes @ 0.05: $2.98/day
+- KXACTBLUETOP-26DEC18-GHIN no @ 0.18: $2.66/day
+- KXACTBLUETOP-26DEC18-AOCA yes @ 0.09: $2.58/day
+- KXHORMUZWEEKLY-26DEC20-T27 yes @ 0.05: $2.34/day
 
 Filled (held to settlement):
 
