@@ -18,6 +18,9 @@ import sys
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo("America/New_York")      # daily limits reset at midnight Eastern
 
 import requests
 
@@ -140,11 +143,11 @@ def summary():
 
 
 def today_so_far(day=None):
-    """(spent, settled P&L) for bets in today's UTC date, from the log (all earlier runs)."""
-    day = day or datetime.now(timezone.utc).date().isoformat()
+    """(spent, settled P&L) for bets placed today (Eastern time), from the log (all earlier runs)."""
+    day = day or datetime.now(ET).date().isoformat()
     rows = list(csv.DictReader(open(LOG))) if os.path.exists(LOG) else []
     def placed_day(r):                 # bets are placed up to 15 minutes before the close
-        return (datetime.fromisoformat(r["close_utc"]) - timedelta(minutes=15)).date().isoformat()
+        return (datetime.fromisoformat(r["close_utc"]) - timedelta(minutes=15)).astimezone(ET).date().isoformat()
     rows = [r for r in rows if placed_day(r) == day]
     spent = sum(float(r.get("count") or 1) * (float(r["price"]) + float(r["fee"])) for r in rows)
     return spent, sum(float(r["pnl"] or 0) for r in rows)
