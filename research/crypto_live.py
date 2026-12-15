@@ -158,7 +158,8 @@ def main():
     k = Kalshi.from_env()
     if not k.authed:
         sys.exit("no API key")
-    sweep_all(k)
+    if not NOW:              # a "bet now" run can overlap a scanning run, so it never sweeps
+        sweep_all(k)
     day_spent, day_pnl = today_so_far()
     room = min(DAILY_BUDGET - day_spent, DAILY_MAX_LOSS + day_pnl)
     print(f"today so far: spent ${day_spent:.2f}, P&L ${day_pnl:+.2f}; this run may spend up to ${max(0, min(BUDGET, room)):.2f}")
@@ -190,9 +191,6 @@ def main():
                     seen.add(tk)
                     m = k.market(tk)
                     shard = int(m.get("exchange_index") or 0)
-                    if shard and shard not in funded:
-                        transfer(k, BUDGET, shard)
-                        funded[shard] = BUDGET
                     target = f_or(m.get("floor_strike"), 0)
                     spot, vol = coinbase(product)
                     yb, ya = f_or(m.get("yes_bid_dollars"), 0), f_or(m.get("yes_ask_dollars"), 0)
@@ -208,6 +206,9 @@ def main():
                     # so much that the edge drops below the minimum; we pay the best price available
                     room = math.floor(max(0.0, edge - (MIN_EDGE if not NOW else 0)) * 100) / 100
                     limit = round(min(price + min(room, 0.02), config.PRICE_MAX), 2)
+                    if shard:                # fund just this bet on the crypto shard
+                        transfer(k, round(n * (limit + fee(limit)) + 0.02, 2), shard)
+                        funded[shard] = True
                     r = k.buy(tk, side, n, limit)
                     n = int(f_or(r.get("fill_count") or r.get("fill_count_fp"), 0))
                     if n < 1:
@@ -236,7 +237,8 @@ def main():
         time.sleep(10)
     # move what is left on the crypto shard back to the main balance
     for shard in funded:
-        sweep(k, shard)
+        if not NOW:
+            sweep(k, shard)
     summary()
 
 
