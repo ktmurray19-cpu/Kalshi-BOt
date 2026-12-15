@@ -31,6 +31,8 @@ BUDGET = float(os.environ.get("BUDGET", "7"))
 RUN_MIN = float(os.environ.get("RUN_MIN", "180"))
 MIN_EDGE = float(os.environ.get("MIN_EDGE", "0.02"))
 MAX_LOSS = float(os.environ.get("MAX_LOSS", "3"))      # stop betting once settled losses reach this
+DAILY_BUDGET = float(os.environ.get("DAILY_BUDGET", "10"))     # across all runs in one UTC day
+DAILY_MAX_LOSS = float(os.environ.get("DAILY_MAX_LOSS", "5"))
 WEIGHT, VOL_MIN, LEFT = 0.5, 120, (9.5 * 60, 10.5 * 60)
 LOG, MD = "state/crypto_live.csv", "state/crypto_live.md"
 NOW = os.environ.get("MODE", "") == "now"      # bet the current markets immediately, split BUDGET evenly
@@ -109,10 +111,24 @@ def summary():
     print("\n".join(L[:8]))
 
 
+def today_so_far(day=None):
+    """(spent, settled P&L) for bets in today's UTC date, from the log (all earlier runs)."""
+    day = day or datetime.now(timezone.utc).date().isoformat()
+    rows = list(csv.DictReader(open(LOG))) if os.path.exists(LOG) else []
+    rows = [r for r in rows if r["close_utc"][:10] == day]
+    spent = sum(float(r.get("count") or 1) * (float(r["price"]) + float(r["fee"])) for r in rows)
+    return spent, sum(float(r["pnl"] or 0) for r in rows)
+
+
 def main():
+    global BUDGET
     k = Kalshi.from_env()
     if not k.authed:
         sys.exit("no API key")
+    day_spent, day_pnl = today_so_far()
+    room = min(DAILY_BUDGET - day_spent, DAILY_MAX_LOSS + day_pnl)
+    print(f"today so far: spent ${day_spent:.2f}, P&L ${day_pnl:+.2f}; this run may spend up to ${max(0, min(BUDGET, room)):.2f}")
+    BUDGET = max(0.0, min(BUDGET, room))
     end, spent, seen, open_bets = time.time() + RUN_MIN * 60, 0.0, set(), {}
     funded = {}            # shard -> dollars we moved there
     done_bets = []

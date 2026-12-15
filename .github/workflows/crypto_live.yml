@@ -1,6 +1,8 @@
 name: crypto-live-bets
 
 on:
+  schedule:
+    - cron: "5 */3 * * *"      # every 3 hours; each run scans for about 170 minutes
   workflow_dispatch:
     inputs:
       budget:
@@ -41,11 +43,13 @@ jobs:
         env:
           KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
-          BUDGET: ${{ inputs.budget }}
-          RUN_MIN: ${{ inputs.run_min }}
+          BUDGET: ${{ inputs.budget || '5' }}
+          RUN_MIN: ${{ inputs.run_min || '170' }}
+          DAILY_BUDGET: "10"
+          DAILY_MAX_LOSS: "5"
           MODE: ${{ inputs.mode }}
-          MAX_LOSS: ${{ inputs.max_loss }}
-          MIN_EDGE: ${{ inputs.min_edge }}
+          MAX_LOSS: ${{ inputs.max_loss || '3' }}
+          MIN_EDGE: ${{ inputs.min_edge || '0.04' }}
           KALSHI_MIN_INTERVAL: "0.3"
         run: python -u research/crypto_live.py
       - name: Save
