@@ -1,27 +1,33 @@
 {
  "orders": {
-  "KXHORMUZPEAK-26DEC20-T10": {
-   "order_id": "01a276e1-df60-7884-8cf1-d93d39342b9f",
+  "KXBABELMANDEBWEEKLY-26DEC20-T200": {
+   "order_id": "01a277a1-4760-7ec7-b313-cb1f97301dc4",
    "side": "yes",
-   "price": 0.05,
-   "count": 100,
+   "price": 0.01,
+   "count": 500,
    "filled": 0,
-   "placed_utc": "2026-12-14T23:27:23",
-   "est_usd_day": 4.45,
+   "placed_utc": "2026-12-15T02:56:27",
+   "est_usd_day": 9.19,
    "expire": 1797310800
   },
-  "KXTRUTHSOCIAL-26DEC19-B149": {
-   "order_id": "01a27752-c9a0-773f-bd13-dd4968380bf6",
+  "KXTRUTHSOCIAL-26DEC19-B89": {
+   "order_id": "01a277a1-4b48-71c1-a1c4-042929fa1792",
    "side": "yes",
-   "price": 0.05,
-   "count": 100,
+   "price": 0.17,
+   "count": 29,
    "filled": 0,
-   "placed_utc": "2026-12-15T01:30:43",
-   "est_usd_day": 3.2,
+   "placed_utc": "2026-12-15T02:56:27",
+   "est_usd_day": 6.05,
    "expire": 1797310800
   }
  },
- "filled": {},
+ "filled": {
+  "KXTRUTHSOCIAL-26DEC19-B149": {
+   "side": "yes",
+   "count": 100.0,
+   "cost": 5.0
+  }
+ },
  "full_scan_ts": 1797290544.968262,
  "shortlist": [
   "KXHORMUZPEAK-26DEC20-T7",
@@ -83,6 +89,6 @@
   "KXNBANEXTTEAM-27ADAVIS23-NOP",
   "KXSUEZWEEKLY-26DEC20-T330"
  ],
- "last_run": "2026-12-15T02:30:42",
- "balance": 37.43
+ "last_run": "2026-12-15T02:56:27",
+ "balance": 31.93
 }
