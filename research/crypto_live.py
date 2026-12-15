@@ -204,7 +204,7 @@ def main():
                         continue
                     # allow paying a little above the ask (prices move within a second), but never
                     # so much that the edge drops below the minimum; we pay the best price available
-                    room = math.floor(max(0.0, edge - (MIN_EDGE if not NOW else 0)) * 100) / 100
+                    room = 0.02 if NOW else math.floor(max(0.0, edge - MIN_EDGE) * 100) / 100
                     limit = round(min(price + min(room, 0.02), config.PRICE_MAX), 2)
                     if shard:                # fund just this bet on the crypto shard
                         transfer(k, round(n * (limit + fee(limit)) + 0.02, 2), shard)
