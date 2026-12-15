@@ -11,7 +11,7 @@ Format for updates: what happened, what changed, what's next.
 | Part | Status | Where |
 |---|---|---|
 | Weather bot | Paused (logs pretend trades only). Every weather strategy lost to the market. | `bot.py`, `config.py` (PAUSED) |
-| Reward orders (Kalshi Liquidity Incentive Program) | LIVE: $10 across 2 markets, checked every 30 min | `research/lip_live.py`, settings `state/lip_config.json`, report `state/lip.md` |
+| Reward orders (Kalshi Liquidity Incentive Program) | LIVE but placing nothing: filled contracts now count against the $10 budget, and $14.96 is already filled, so no new orders | `research/lip_live.py`, settings `state/lip_config.json`, report `state/lip.md` |
 | Crypto scanner (15-min BTC/ETH/SOL) | LIVE every 3 hours: bets 1 contract when the formula's edge beats the fee by 3c; max $5/run, $10/day; stops at -$3/run, -$5/day (Eastern day) | `research/crypto_live.py`, `.github/workflows/crypto_live.yml`, log `state/crypto_live.csv` |
 | Bet-now runs | On request: splits a budget across the current 15-min markets | crypto_live workflow with mode `now` |
 | One-off bet / move money back | `quick-bet` workflow (side yes/no, or sweep) | `research/quick_bet.py` |
@@ -33,6 +33,11 @@ Kalshi keys live only in GitHub secrets. Never ask for them or paste them.
   Never trust a backtest quote older than 90 seconds.
 - Live logs of a running GitHub job cannot be read until it finishes; cancelling to read
   leaves cash on the crypto shard (the next run sweeps it).
+
+- Reward orders get filled right when news lands. Dec 15 ~1 AM EST: Avengers: Doomsday Rotten Tomatoes
+  reviews came out and sellers hit our YES bids on Above 87 (62 @ 8c) and Above 90 (125 @ 4c), about $10,
+  now worth ~1c. Before the fix, each fill freed budget for $10 of new orders. Avoid markets that resolve on a
+  single news drop (review scores, counts) and do not raise the budget before the first payout.
 
 ## Research verdicts (walk-forward, after fees)
 
