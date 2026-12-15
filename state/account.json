@@ -1,28 +1,23 @@
 {
- "updated_utc": "2026-12-15 02:58 UTC",
+ "updated_utc": "2026-12-15 03:00 UTC",
  "cash": 31.93,
- "portfolio_value": 5.01,
- "settled_bets": 16,
+ "portfolio_value": 5.0,
+ "settled_bets": 17,
  "since": "2026-12-12",
- "realized_pnl": 12.08,
+ "realized_pnl": 11.59,
  "realized_before_start": -15.0,
  "realized_by_kind": {
   "sports": -1.0,
-  "crypto": 11.02,
+  "crypto": 10.52,
   "weather": 2.05
  },
  "today_et": "2026-12-14",
- "today_pnl": 13.08,
+ "today_pnl": 12.59,
  "open_positions": [
   {
    "ticker": "KXTRUTHSOCIAL-26DEC19-B149",
    "position": 100.0,
    "exposure": 5.0
-  },
-  {
-   "ticker": "KXETH15M-26DEC142200-00",
-   "position": 2.15,
-   "exposure": 0.473
   }
  ]
 }

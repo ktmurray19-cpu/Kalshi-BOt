@@ -19,3 +19,7 @@ utc,action,ticker,side,price,count,est_usd_day,note
 2026-12-15T02:56:29+00:00,PLACE,KXTRUTHSOCIAL-26DEC19-B89,yes,0.17,29,6.05,
 2026-12-15T02:57:56+00:00,CANCEL,KXTRUTHSOCIAL-26DEC19-B89,yes,0.17,29,,no longer best
 2026-12-15T02:57:56+00:00,PLACE,KXHORMUZPEAK-26DEC20-T10,yes,0.05,100,4.42,
+2026-12-15T03:00:49+00:00,CANCEL,KXBABELMANDEBWEEKLY-26DEC20-T200,yes,0.01,500,,no longer best
+2026-12-15T03:00:49+00:00,CANCEL,KXHORMUZPEAK-26DEC20-T10,yes,0.05,100,,no longer best
+2026-12-15T03:00:49+00:00,REJECTED,KXNEXTTEAMNFL-26THILL-MIN,yes,0.01,500,1.9,"POST /portfolio/events/orders -> 403: {""error"":{""code"":""Trading_is_not_currently_allowed_in_Washington_on_markets_in_Spo"
+2026-12-15T03:00:50+00:00,REJECTED,KXNBANEXTTEAM-27ADAVIS23-PHI,yes,0.01,500,1.36,"POST /portfolio/events/orders -> 403: {""error"":{""code"":""Trading_is_not_currently_allowed_in_Washington_on_markets_in_Spo"
