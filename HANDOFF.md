@@ -6,6 +6,9 @@ running, the rules, and what was decided. Keep it current: whoever changes somet
 Owner: Tighe. Time zone: Eastern (EST). Plain words, short answers, no em dashes.
 Format for updates: what happened, what changed, what's next.
 
+## PAUSED Dec 15 (Tighe's call): crypto-live-bets workflow disabled, reward orders live=false.
+Resume: `gh api -X PUT repos/ktmurray19-cpu/kalshi-bot/actions/workflows/454371926/enable`.
+
 ## What is running (as of Dec 14, 2026, 10 PM EST)
 
 | Part | Status | Where |

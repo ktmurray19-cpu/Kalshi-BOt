@@ -1,5 +1,5 @@
 {
-    "live": true,
+    "live": false,
     "total_budget": 10.0,
     "per_market": 5.0,
     "max_markets": 2,
