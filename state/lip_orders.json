@@ -7,17 +7,17 @@
    "count": 100,
    "filled": 0,
    "placed_utc": "2026-12-14T23:27:23",
-   "est_usd_day": 4.73,
+   "est_usd_day": 4.65,
    "expire": 1797310800
   },
-  "KXRT-PEN-80": {
-   "order_id": "01a27737-8528-7be2-b303-90aa52efa27d",
+  "KXTRUTHSOCIAL-26DEC19-B149": {
+   "order_id": "01a27752-c9a0-773f-bd13-dd4968380bf6",
    "side": "yes",
-   "price": 0.07,
-   "count": 71,
+   "price": 0.05,
+   "count": 100,
    "filled": 0,
-   "placed_utc": "2026-12-15T01:00:55",
-   "est_usd_day": 3.49,
+   "placed_utc": "2026-12-15T01:30:43",
+   "est_usd_day": 3.23,
    "expire": 1797310800
   }
  },
@@ -83,6 +83,6 @@
   "KXNBANEXTTEAM-27ADAVIS23-NOP",
   "KXSUEZWEEKLY-26DEC20-T330"
  ],
- "last_run": "2026-12-15T01:00:55",
+ "last_run": "2026-12-15T01:30:43",
  "balance": 36.16
 }
