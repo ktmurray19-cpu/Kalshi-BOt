@@ -185,7 +185,11 @@ def run(k, cfg, now=None):
     banned_events = {t.rsplit("-", 1)[0] for t in filled}
     banned = set(filled) | {p["market_ticker"] for p in progs if p["market_ticker"].rsplit("-", 1)[0] in banned_events}
     cands = plan(progs, B, M, tracked, cfg, now, banned=banned)
-    picked = choose(cands, cfg, cash + held)
+    # filled contracts use up the budget too: without this, every fill freed room for $10 of new orders
+    sunk = sum(f["cost"] for f in filled.values())
+    left = max(0.0, cfg["total_budget"] - sunk)
+    print(f"budget ${cfg['total_budget']:.2f}, already in filled contracts ${sunk:.2f}, left for orders ${left:.2f}")
+    picked = choose(cands, {**cfg, "total_budget": left}, cash + held)
     if full:
         st["full_scan_ts"] = now
         st["shortlist"] = [c["ticker"] for c in cands[:SHORTLIST]]
