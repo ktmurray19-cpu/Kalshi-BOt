@@ -9,6 +9,9 @@ on:
       run_min:
         description: "Minutes to keep looking for bets"
         default: "180"
+      min_edge:
+        description: "Only bet when the formula's edge beats the fee by at least this much"
+        default: "0.02"
       max_loss:
         description: "Stop betting once settled losses reach this many dollars"
         default: "3"
@@ -42,6 +45,7 @@ jobs:
           RUN_MIN: ${{ inputs.run_min }}
           MODE: ${{ inputs.mode }}
           MAX_LOSS: ${{ inputs.max_loss }}
+          MIN_EDGE: ${{ inputs.min_edge }}
           KALSHI_MIN_INTERVAL: "0.3"
         run: python -u research/crypto_live.py
       - name: Save
