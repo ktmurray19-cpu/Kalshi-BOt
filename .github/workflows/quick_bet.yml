@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       ticker: {description: "Market ticker"}
-      side: {description: "yes or no"}
+      side: {description: "yes, no, or sweep (move DOLLARS from that market's shard back to main)"}
       dollars: {description: "Dollars to spend", default: "1"}
 jobs:
   bet:
