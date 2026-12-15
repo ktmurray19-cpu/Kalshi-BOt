@@ -10,14 +10,14 @@
    "est_usd_day": 9.19,
    "expire": 1797310800
   },
-  "KXTRUTHSOCIAL-26DEC19-B89": {
-   "order_id": "01a277a1-4b48-71c1-a1c4-042929fa1792",
+  "KXHORMUZPEAK-26DEC20-T10": {
+   "order_id": "01a277a2-9f20-7cb6-bd2d-187ff525b6b8",
    "side": "yes",
-   "price": 0.17,
-   "count": 29,
+   "price": 0.05,
+   "count": 100,
    "filled": 0,
-   "placed_utc": "2026-12-15T02:56:27",
-   "est_usd_day": 6.05,
+   "placed_utc": "2026-12-15T02:57:54",
+   "est_usd_day": 4.42,
    "expire": 1797310800
   }
  },
@@ -89,6 +89,6 @@
   "KXNBANEXTTEAM-27ADAVIS23-NOP",
   "KXSUEZWEEKLY-26DEC20-T330"
  ],
- "last_run": "2026-12-15T02:56:27",
+ "last_run": "2026-12-15T02:57:54",
  "balance": 31.93
 }
