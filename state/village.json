@@ -1,27 +1,27 @@
 {
  "status": {
   "scout": {
-   "last_run": "2026-12-15 05:31 UTC",
+   "last_run": "2026-12-15 06:00 UTC",
    "state": "ok",
    "note": "Watches Bitcoin, Ethereum and Solana 15-minute markets around the clock, and scans 5,600 reward-paying markets every 6 hours."
   },
   "fore": {
-   "last_run": "2026-12-15 05:31 UTC",
+   "last_run": "2026-12-15 06:00 UTC",
    "state": "warn",
    "note": "Crypto formula (coin price vs target, blended 50/50 with Kalshi): 8 live bets, 4 won, $+8.66. Too few bets to call it an edge yet. Weather model stays off."
   },
   "exec": {
-   "last_run": "2026-12-15 05:31 UTC",
+   "last_run": "2026-12-15 06:00 UTC",
    "state": "ok",
-   "note": "Live: crypto bets only when the edge beats the fee by 3 cents (max $10 a day, stops at -$5 a day), and 2 reward orders resting ($9.96). Weather is paused."
+   "note": "Live: crypto bets only when the edge beats the fee by 3 cents (max $10 a day, stops at -$5 a day), and 2 reward orders resting ($10.00). Weather is paused."
   },
   "treas": {
-   "last_run": "2026-12-15 05:31 UTC",
+   "last_run": "2026-12-15 06:00 UTC",
    "state": "ok",
-   "note": "Kalshi cash $30.07. Settled so far (bot and hand bets): weather $+2.05, crypto $+8.66, rewards pending (paid after each weekly period). Today: $+0.00."
+   "note": "Kalshi cash $20.11. Settled so far (bot and hand bets): weather $+2.05, crypto $+8.66, rewards pending (paid after each weekly period). Today: $+0.00."
   },
   "skep": {
-   "last_run": "2026-12-15 05:31 UTC",
+   "last_run": "2026-12-15 06:00 UTC",
    "state": "warn",
    "note": "Watching the crypto bets: needs about 300 settled bets beating Kalshi by 3%+ before any size-up. Reward orders are a test until the first payout lands."
   }
@@ -31,10 +31,10 @@
   "kalshi_live": 9.73,
   "weather": 2.05,
   "crypto": 8.66,
-  "rewards_est_per_day": 10.2,
+  "rewards_est_per_day": 8.73,
   "rewards_paid": 0.0,
-  "kalshi_cash": 30.07,
+  "kalshi_cash": 20.11,
   "lip_live": true,
-  "updated": "2026-12-15 05:31 UTC"
+  "updated": "2026-12-15 06:00 UTC"
  }
 }
