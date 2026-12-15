@@ -201,11 +201,16 @@ def main():
                     n = max(1, math.floor(BUDGET / len(PAIRS) / (price + fee(price)))) if NOW else 1
                     if spent + n * (price + fee(price)) > BUDGET + 0.01:
                         continue
-                    r = k.buy(tk, side, n, price)
+                    # allow paying a little above the ask (prices move within a second), but never
+                    # so much that the edge drops below the minimum; we pay the best price available
+                    room = math.floor(max(0.0, edge - (MIN_EDGE if not NOW else 0)) * 100) / 100
+                    limit = round(min(price + min(room, 0.02), config.PRICE_MAX), 2)
+                    r = k.buy(tk, side, n, limit)
                     n = int(f_or(r.get("fill_count") or r.get("fill_count_fp"), 0))
                     if n < 1:
-                        print(f"{tk}: {side} @ {price} not filled")
+                        print(f"{tk}: {side} @ up to {limit} not filled")
                         continue
+                    price = round(f_or(r.get("average_fill_price"), price), 4)
                     spent += n * (price + fee(price))
                     open_bets[tk] = {"ticker": tk, "close_utc": datetime.fromtimestamp(close, timezone.utc).isoformat(timespec="seconds"),
                                      "side": side, "count": n, "price": price, "fee": fee(price), "fair": round(fair, 3),
