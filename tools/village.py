@@ -52,7 +52,12 @@ def build(now=None):
     lip_lost = sum(f.get("cost", 0) for f in lip.get("filled", {}).values())
     cash = lip.get("balance")
 
-    earned = round(weather + crypto - lip_lost, 2)
+    acct = load("account.json", {})
+    if acct:                              # the whole account, including bets placed by hand in the app
+        kinds = acct.get("realized_by_kind", {})
+        weather, crypto = kinds.get("weather", weather), kinds.get("crypto", crypto)
+        cash, t_pnl = acct.get("cash", cash), acct.get("today_pnl", t_pnl)
+    earned = round(acct.get("realized_pnl", weather + crypto - lip_lost) if acct else weather + crypto - lip_lost, 2)
     status = {
         "scout": {"last_run": stamp, "state": "ok",
                   "note": f"Watches Bitcoin, Ethereum and Solana 15-minute markets around the clock, and scans "
@@ -64,7 +69,7 @@ def build(now=None):
                  "note": f"Live: crypto bets only when the edge beats the fee by 3 cents (max $10 a day, stops at -$5 a day), "
                          f"and {len(resting)} reward orders resting (${reserved:.2f}). Weather is paused."},
         "treas": {"last_run": stamp, "state": "ok",
-                  "note": f"Kalshi cash ${cash:.2f}. Earned so far: weather ${weather:+.2f}, crypto ${crypto:+.2f}, "
+                  "note": f"Kalshi cash ${cash:.2f}. Settled so far (bot and hand bets): weather ${weather:+.2f}, crypto ${crypto:+.2f}, "
                           f"rewards pending (paid after each weekly period). Today: ${t_pnl:+.2f}."
                   if cash is not None else f"Earned so far: weather ${weather:+.2f}, crypto ${crypto:+.2f}."},
         "skep": {"last_run": stamp, "state": "warn",

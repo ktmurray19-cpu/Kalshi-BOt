@@ -67,9 +67,14 @@ jobs:
           KALSHI_MIN_INTERVAL: "0.25"
         run: python -u research/lip_live.py
 
-      - name: Village status (state/village.json for the Agent village)
+      - name: Account totals and village status
         continue-on-error: true
-        run: python tools/village.py
+        env:
+          KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
+        run: |
+          python tools/account.py || true
+          python tools/village.py
 
       - name: Save state
         if: always()           # record fills even if the run errored afterwards
