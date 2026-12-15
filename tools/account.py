@@ -16,6 +16,7 @@ from kalshi import Kalshi, KalshiError, f_or  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
 SHARDS = [None, 1, 2, 3]          # None = the default listing; the rest catch shard-only markets
+START = "2026-12-12"              # the bot went live Dec 12 (Eastern); earlier hand bets are listed but not counted
 
 
 def kind(ticker):
@@ -77,7 +78,8 @@ def main():
     today = datetime.now(ET).date().isoformat()
     by = {}
     for r in rows:
-        by[r["kind"]] = round(by.get(r["kind"], 0) + r["pnl"], 2)
+        if r["settled_et_day"] >= START:
+            by[r["kind"]] = round(by.get(r["kind"], 0) + r["pnl"], 2)
     bal = k._req("GET", "/portfolio/balance", auth=True)
     try:
         pos = k.positions()
@@ -89,7 +91,9 @@ def main():
            "cash": round(f_or(bal.get("balance"), 0) / 100, 2),
            "portfolio_value": round(f_or(bal.get("portfolio_value"), 0) / 100, 2),
            "settled_bets": len(rows),
-           "realized_pnl": round(sum(r["pnl"] for r in rows), 2),
+           "since": START,
+           "realized_pnl": round(sum(r["pnl"] for r in rows if r["settled_et_day"] >= START), 2),
+           "realized_before_start": round(sum(r["pnl"] for r in rows if r["settled_et_day"] < START), 2),
            "realized_by_kind": by,
            "today_et": today,
            "today_pnl": round(sum(r["pnl"] for r in rows if r["settled_et_day"] == today), 2),

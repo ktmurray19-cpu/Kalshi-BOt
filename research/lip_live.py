@@ -181,7 +181,10 @@ def run(k, cfg, now=None):
     B, M = books(k, tickers), markets(k, tickers)
     cash = f_or(k._req("GET", "/portfolio/balance", auth=True).get("balance"), 0) / 100 if live else cfg["total_budget"]
     held = sum(o["count"] * o["price"] for o in tracked.values())       # cash already reserved by our orders
-    cands = plan(progs, B, M, tracked, cfg, now, banned=set(filled))
+    # once an order fills, stay out of that market and every other market in the same event
+    banned_events = {t.rsplit("-", 1)[0] for t in filled}
+    banned = set(filled) | {p["market_ticker"] for p in progs if p["market_ticker"].rsplit("-", 1)[0] in banned_events}
+    cands = plan(progs, B, M, tracked, cfg, now, banned=banned)
     picked = choose(cands, cfg, cash + held)
     if full:
         st["full_scan_ts"] = now
