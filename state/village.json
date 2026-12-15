@@ -1,0 +1,40 @@
+{
+ "status": {
+  "scout": {
+   "last_run": "2026-12-15 02:36 UTC",
+   "state": "ok",
+   "note": "Watches Bitcoin, Ethereum and Solana 15-minute markets around the clock, and scans 5,600 reward-paying markets every 6 hours."
+  },
+  "fore": {
+   "last_run": "2026-12-15 02:36 UTC",
+   "state": "warn",
+   "note": "Crypto formula (coin price vs target, blended 50/50 with Kalshi): 6 live bets, 4 won, $+11.06. Too few bets to call it an edge yet. Weather model stays off."
+  },
+  "exec": {
+   "last_run": "2026-12-15 02:36 UTC",
+   "state": "ok",
+   "note": "Live: crypto bets only when the edge beats the fee by 3 cents (max $10 a day, stops at -$5 a day), and 2 reward orders resting ($10.00). Weather is paused."
+  },
+  "treas": {
+   "last_run": "2026-12-15 02:36 UTC",
+   "state": "ok",
+   "note": "Kalshi cash $37.43. Earned so far: weather $+2.03, crypto $+11.06, rewards pending (paid after each weekly period). Today: $+11.06."
+  },
+  "skep": {
+   "last_run": "2026-12-15 02:36 UTC",
+   "state": "warn",
+   "note": "Watching the crypto bets: needs about 300 settled bets beating Kalshi by 3%+ before any size-up. Reward orders are a test until the first payout lands."
+  }
+ },
+ "money": {
+  "earned": 13.09,
+  "kalshi_live": 13.09,
+  "weather": 2.03,
+  "crypto": 11.06,
+  "rewards_est_per_day": 7.65,
+  "rewards_paid": 0.0,
+  "kalshi_cash": 37.43,
+  "lip_live": true,
+  "updated": "2026-12-15 02:36 UTC"
+ }
+}
