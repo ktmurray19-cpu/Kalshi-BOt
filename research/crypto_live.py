@@ -83,6 +83,34 @@ def transfer(k, dollars, to_shard, from_shard=0):
     return r
 
 
+def shard_balance(k, shard):
+    """Our available cash on one exchange shard, in dollars."""
+    d = k._req("GET", "/portfolio/balance", params={"exchange_index": shard, "subaccount": 0}, auth=True)
+    return f_or(d.get("balance"), 0) / 100
+
+
+def sweep(k, shard):
+    """Move all available cash on a crypto shard back to the main balance."""
+    try:
+        cash = shard_balance(k, shard)
+        if cash >= 0.01:
+            transfer(k, cash, 0, from_shard=shard)
+    except KalshiError as e:
+        print(f"  could not sweep shard {shard}: {e}")
+
+
+def sweep_all(k):
+    """Bring back cash left on any non-main shard (for example by a run that was stopped early)."""
+    try:
+        d = k._req("GET", "/portfolio/balance", auth=True)
+        for b in d.get("balance_breakdown") or []:
+            shard = int(b.get("exchange_index") or 0)
+            if shard:
+                sweep(k, shard)
+    except KalshiError as e:
+        print(f"  could not read shard balances: {e}")
+
+
 def write_row(row):
     os.makedirs("state", exist_ok=True)
     new = not os.path.exists(LOG)
@@ -125,6 +153,7 @@ def main():
     k = Kalshi.from_env()
     if not k.authed:
         sys.exit("no API key")
+    sweep_all(k)
     day_spent, day_pnl = today_so_far()
     room = min(DAILY_BUDGET - day_spent, DAILY_MAX_LOSS + day_pnl)
     print(f"today so far: spent ${day_spent:.2f}, P&L ${day_pnl:+.2f}; this run may spend up to ${max(0, min(BUDGET, room)):.2f}")
@@ -196,15 +225,8 @@ def main():
             print(f"  error: {e}")
         time.sleep(10)
     # move what is left on the crypto shard back to the main balance
-    for shard, sent in funded.items():
-        back = sent - sum(r["count"] * (r["price"] + r["fee"]) for r in done_bets if r["shard"] == shard) \
-            + sum(r["count"] for r in done_bets if r["shard"] == shard and r["result"] == r["side"])
-        back -= sum(b["count"] * (b["price"] + b["fee"]) for b in open_bets.values() if b["shard"] == shard)
-        try:
-            if back >= 0.01:
-                transfer(k, math.floor(back * 100) / 100, 0, from_shard=shard)
-        except KalshiError as e:
-            print(f"  could not move ${back:.2f} back from shard {shard}: {e}")
+    for shard in funded:
+        sweep(k, shard)
     summary()
 
 
