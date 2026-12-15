@@ -1,6 +1,6 @@
 # What the bot has learned
 
-Updated 2026-12-15T13:30:41+00:00
+Updated 2026-12-15T14:00:38+00:00
 
 - graded 1253 forecasts over 64 settled city-days
 - model RMSE 1.87F vs market RMSE 1.04F over 40 city-days -> model weight 0.235
