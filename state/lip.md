@@ -1,6 +1,6 @@
 # Getting paid to leave waiting orders (Kalshi liquidity rewards)
 
-Last run 2026-12-16T20:00:45 UTC. Mode: plan only, no orders sent. Cash on Kalshi: $10.00.
+Last run 2026-12-16T20:30:28 UTC. Mode: plan only, no orders sent. Cash on Kalshi: $10.00.
 
 - orders resting now: 0, cash reserved $0.00
 - estimated rewards if the books stay as they are: $0.00/day
@@ -13,13 +13,13 @@ Last run 2026-12-16T20:00:45 UTC. Mode: plan only, no orders sent. Cash on Kalsh
 Next best candidates:
 
 - KXRT-ART-45 no @ 0.01: $16.67/day
-- KXRT-DUNE-79 yes @ 0.13: $3.30/day
-- KXRT-DUNE-75 no @ 0.11: $3.02/day
-- KXTOKENUSE-26DEC21-T265 no @ 0.01: $2.56/day
-- KXGOOGSHARE-26DEC21-10.6 no @ 0.01: $2.38/day
-- KXTOKENUSE-26DEC21-T274 no @ 0.01: $2.25/day
-- KXTOKENUSE-26DEC21-T270 no @ 0.01: $2.24/day
+- KXHORMUZPEAK-26DEC20-T10 yes @ 0.04: $5.36/day
+- KXGOOGSHARE-26DEC21-10.6 no @ 0.01: $2.76/day
+- KXRT-DUNE-80 yes @ 0.04: $2.35/day
 - KXLLM1-26DEC21-ANTH yes @ 0.04: $2.24/day
+- KXRT-DUNE-79 yes @ 0.10: $2.12/day
+- KXTRUMPPHOTO-26DEC20-7 yes @ 0.03: $2.11/day
+- KXCPICOREYOY-26DEC-T2.4 no @ 0.01: $2.04/day
 
 Filled (held to settlement):
 
