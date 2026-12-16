@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write              # lets the run commit state/ back to the repo
+  actions: write               # lets the run start the crypto scanner
 
 concurrency:
   group: weather-bot
@@ -66,6 +67,23 @@ jobs:
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
           KALSHI_MIN_INTERVAL: "0.25"
         run: python -u research/lip_live.py
+
+      - name: Start the crypto scanner if it is due
+        # GitHub's own schedule for crypto_live.yml never fires; cron-job.org runs this workflow every 30 min,
+        # so start a scan here when none is running and the last one started 3+ hours ago.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy=$(gh api "repos/${{ github.repository }}/actions/workflows/crypto_live.yml/runs?per_page=10" \
+            --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          last=$(gh api "repos/${{ github.repository }}/actions/workflows/crypto_live.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[].created_at | fromdate] | max // 0')
+          age=$(( $(date +%s) - last ))
+          echo "crypto runs in progress: $busy, last started ${age}s ago"
+          if [ "$busy" = "0" ] && [ "$age" -gt 10500 ]; then
+            gh workflow run crypto_live.yml -R "${{ github.repository }}" && echo "started a crypto scan"
+          fi
 
       - name: Account totals and village status
         continue-on-error: true
