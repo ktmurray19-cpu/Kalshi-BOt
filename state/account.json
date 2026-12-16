@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-16 04:30 UTC",
+ "updated_utc": "2026-12-16 05:00 UTC",
  "cash": 20.11,
  "portfolio_value": 4.87,
  "settled_bets": 20,
@@ -11,7 +11,7 @@
   "crypto": 8.66,
   "weather": 2.05
  },
- "today_et": "2026-12-15",
+ "today_et": "2026-12-16",
  "today_pnl": 0,
  "open_positions": [
   {
