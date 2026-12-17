@@ -1,10 +1,10 @@
 # Live crypto bets with the formula (15-minute markets)
 
-Updated 2026-12-17T01:26:29+00:00
+Updated 2026-12-17T04:32:05+00:00
 
-- bets: 10, settled 10, won 6
-- spent $10.43 (budget $7.00)
-- profit/loss so far: $+10.57
+- bets: 11, settled 11, won 6
+- spent $10.57 (budget $7.00)
+- profit/loss so far: $+10.43
 
 | market | bought | contracts | price | formula said YES | Kalshi mid | result | P&L |
 |---|---|---|---|---|---|---|---|
@@ -18,3 +18,4 @@ Updated 2026-12-17T01:26:29+00:00
 | KXSOL15M-26DEC142215-15 | NO | 1 | 0.44 | 0.44 | 0.45 | yes | -0.46 |
 | KXBTC15M-26DEC160945-45 | YES | 1 | 0.72 | 0.83 | 0.70 | yes | 0.26 |
 | KXETH15M-26DEC160945-45 | YES | 1 | 0.80 | 0.93 | 0.81 | yes | 0.18 |
+| KXBTC15M-26DEC162230-30 | YES | 1 | 0.13 | 0.22 | 0.12 | no | -0.14 |
