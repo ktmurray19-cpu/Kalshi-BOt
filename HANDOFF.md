@@ -59,6 +59,10 @@ Kalshi keys live only in GitHub secrets. Never ask for them or paste them.
 - A $5 reward order on Truth Social posts (140-159 this week) filled: we hold 100 YES at 5c, pays $100 if it lands.
 - Hand bets count in `state/account.json` from Dec 12 on (Texas-Georgia -$15 on Dec 5 is listed, not counted).
 
+## Decision Dec 16 (Tighe)
+
+No scaling until the first reward payout (Dec 20-22) is in. Crypto stays at $10/day. Payout check scheduled Dec 21, 10:10 AM EST.
+
 ## Scale-up rule
 
 Only add money after evidence: reward payouts bigger than losses from filled orders, and for
