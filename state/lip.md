@@ -1,6 +1,6 @@
 # Getting paid to leave waiting orders (Kalshi liquidity rewards)
 
-Last run 2026-12-17T07:30:26 UTC. Mode: plan only, no orders sent. Cash on Kalshi: $10.00.
+Last run 2026-12-17T08:00:32 UTC. Mode: plan only, no orders sent. Cash on Kalshi: $10.00.
 
 - orders resting now: 0, cash reserved $0.00
 - estimated rewards if the books stay as they are: $0.00/day
@@ -12,14 +12,14 @@ Last run 2026-12-17T07:30:26 UTC. Mode: plan only, no orders sent. Cash on Kalsh
 
 Next best candidates:
 
-- KXRT-DUNE-79 yes @ 0.05: $3.85/day
-- KXDEEPSHARE-26DEC21-35.2 no @ 0.01: $2.19/day
-- KXTOKENUSE-26DEC21-T270 no @ 0.07: $2.11/day
-- KXYTVIEWSW-KEN26DEC20-5.5M no @ 0.01: $2.11/day
-- KXANTHSHARE-26DEC21-7.1 yes @ 0.01: $2.09/day
-- KXDEEPSHARE-26DEC21-31.9 no @ 0.01: $2.00/day
-- KXCPICOREYOY-26DEC-T2.4 no @ 0.01: $1.90/day
-- KXDEEPSHARE-26DEC21-32.5 no @ 0.01: $1.81/day
+- KXHORMUZWEEKLY-26DEC20-T5 no @ 0.01: $10.00/day
+- KXRT-ART-45 no @ 0.01: $10.00/day
+- KXTRUMPNOMNUM-26DEC13-T1 yes @ 0.02: $6.29/day
+- KXCBDHUNGARY-27FEB16-H25P yes @ 0.01: $5.15/day
+- KXCBDHUNGARY-27FEB16-C25P yes @ 0.01: $5.15/day
+- KXAAAGASM-26DEC31-3.10 no @ 0.01: $4.29/day
+- KXOSCARNOMSCOUNT-21JAN27INV-GT10 yes @ 0.01: $3.77/day
+- KXSAGNOM-ACTOCOM27-MAT no @ 0.01: $3.73/day
 
 Filled (held to settlement):
 
