@@ -75,6 +75,32 @@ def decide(spot, vol, target, secs_left, yes_bid, yes_ask, min_edge=MIN_EDGE):
     return best
 
 
+PAPER = "state/crypto_paper.csv"
+PAPER_FIELDS = ["ticker", "close_utc", "secs_left", "spot", "target", "vol", "fair", "yes_bid", "yes_ask",
+                "side", "price", "fee", "edge", "result", "pnl"]
+
+
+def paper_row(tk, close, spot, vol, target, left, yb, ya):
+    """Record the formula's best side on every market we look at, bet or not (free evidence, no money).
+    tools/paper_settle.py fills in result and pnl later. Never lets an error reach the live loop."""
+    try:
+        p = decide(spot, vol, target, left, yb, ya, min_edge=-1.0)
+        tau = max(left - 40, 20)
+        fair = norm_cdf(math.log(spot / target) / (vol * math.sqrt(tau))) if vol > 0 else ""
+        new = not os.path.exists(PAPER)
+        with open(PAPER, "a", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=PAPER_FIELDS)
+            if new:
+                w.writeheader()
+            w.writerow({"ticker": tk, "close_utc": datetime.fromtimestamp(close, timezone.utc).isoformat(timespec="seconds"),
+                        "secs_left": int(left), "spot": spot, "target": target, "vol": f"{vol:.3e}",
+                        "fair": round(fair, 4) if fair != "" else "", "yes_bid": yb, "yes_ask": ya,
+                        "side": p[0] if p else "", "price": p[1] if p else "", "fee": fee(p[1]) if p else "",
+                        "edge": round(p[4], 4) if p else "", "result": "", "pnl": ""})
+    except Exception as e:      # noqa: BLE001
+        print(f"  paper log error: {e}")
+
+
 def transfer(k, dollars, to_shard, from_shard=0):
     """Move cash between Kalshi's exchange shards (crypto markets trade on their own shard,
     and API orders are not funded automatically)."""
@@ -195,6 +221,8 @@ def main():
                     spot, vol = coinbase(product)
                     yb, ya = f_or(m.get("yes_bid_dollars"), 0), f_or(m.get("yes_ask_dollars"), 0)
                     pick = decide(spot, vol, target, left, yb, ya, min_edge=-1.0 if NOW else MIN_EDGE) if target else None
+                    if target and not NOW:
+                        paper_row(tk, close, spot, vol, target, left, yb, ya)
                     if not pick:
                         print(f"{tk}: no bet (target {target}, spot {spot:.2f}, bid/ask {yb}/{ya})")
                         continue

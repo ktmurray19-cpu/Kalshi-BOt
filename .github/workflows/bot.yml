@@ -92,6 +92,7 @@ jobs:
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY || secrets.KALSHI_SECRET_KEY }}
         run: |
           python tools/account.py || true
+          python tools/paper_settle.py || true
           python tools/village.py
 
       - name: Save state
