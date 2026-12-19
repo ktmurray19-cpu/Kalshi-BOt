@@ -32,21 +32,6 @@
       "q": 0.5,
       "edge": 0.06,
       "book": "betfair_ex_eu"
-    },
-    {
-      "opened_utc": "2026-12-17T21:00:38+00:00",
-      "mode": "PAPER",
-      "event": "KXNCAAMBGAME-26DEC18GCFLA",
-      "ticker": "KXNCAAMBGAME-26DEC18GCFLA-GC",
-      "label": "Grand Canyon Antelopes",
-      "side": "yes",
-      "count": 1,
-      "price": 0.15,
-      "fee": 0.01,
-      "cost": 0.16,
-      "q": 0.2,
-      "edge": 0.04,
-      "book": "betfair_ex_eu"
     }
   ],
   "closed": [
@@ -68,6 +53,25 @@
       "payout": 1.0,
       "pnl": 0.33,
       "closed_utc": "2026-12-19T00:00:58+00:00"
+    },
+    {
+      "opened_utc": "2026-12-17T21:00:38+00:00",
+      "mode": "PAPER",
+      "event": "KXNCAAMBGAME-26DEC18GCFLA",
+      "ticker": "KXNCAAMBGAME-26DEC18GCFLA-GC",
+      "label": "Grand Canyon Antelopes",
+      "side": "yes",
+      "count": 1,
+      "price": 0.15,
+      "fee": 0.01,
+      "cost": 0.16,
+      "q": 0.2,
+      "edge": 0.04,
+      "book": "betfair_ex_eu",
+      "result": "no",
+      "payout": 0.0,
+      "pnl": -0.16,
+      "closed_utc": "2026-12-19T01:58:51+00:00"
     }
   ]
 }
