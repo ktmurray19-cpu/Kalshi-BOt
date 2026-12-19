@@ -1,29 +1,19 @@
 {
- "updated_utc": "2026-12-19 18:12 UTC",
- "cash": 19.11,
- "portfolio_value": 3.04,
- "settled_bets": 35,
+ "updated_utc": "2026-12-19 18:30 UTC",
+ "cash": 19.48,
+ "portfolio_value": 2.87,
+ "settled_bets": 38,
  "since": "2026-12-12",
- "realized_pnl": 9.62,
+ "realized_pnl": 9.1,
  "realized_before_start": -15.0,
  "realized_by_kind": {
   "sports": -1.0,
-  "crypto": 8.56,
+  "crypto": 8.03,
   "weather": 2.05
  },
  "today_et": "2026-12-19",
- "today_pnl": 0.4,
+ "today_pnl": -0.12,
  "open_positions": [
-  {
-   "ticker": "KXSOL15M-26DEC191315-15",
-   "position": 1.0,
-   "exposure": 0.51
-  },
-  {
-   "ticker": "KXBTC15M-26DEC191315-15",
-   "position": 1.0,
-   "exposure": 0.35
-  },
   {
    "ticker": "KXRT-AVE-87",
    "position": 62.0,
