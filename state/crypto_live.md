@@ -1,6 +1,6 @@
 # Live crypto bets with the formula (15-minute markets)
 
-Updated 2026-12-19T00:01:54+00:00
+Updated 2026-12-19T06:01:08+00:00
 
 - bets: 16, settled 16, won 7
 - spent $13.52 (budget $7.00)
