@@ -1,6 +1,6 @@
 # Crypto formula, paper test (no money)
 
-Updated 2026-12-19 16:30 UTC. One pretend 1-contract bet on the formula's better side for every 15-min market the scanner looks at (10 min before close), at the real ask.
+Updated 2026-12-19 17:00 UTC. One pretend 1-contract bet on the formula's better side for every 15-min market the scanner looks at (10 min before close), at the real ask.
 
 - logged 108, settled 108
 - every market: 108 bets, P&L $+1.29 on $49.71 staked (+2.6%), t = +0.26
