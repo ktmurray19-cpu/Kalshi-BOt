@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-19 04:30 UTC",
+ "updated_utc": "2026-12-19 05:00 UTC",
  "cash": 19.61,
  "portfolio_value": 2.87,
  "settled_bets": 31,
@@ -11,8 +11,8 @@
   "crypto": 8.17,
   "weather": 2.05
  },
- "today_et": "2026-12-18",
- "today_pnl": -0.97,
+ "today_et": "2026-12-19",
+ "today_pnl": 0,
  "open_positions": [
   {
    "ticker": "KXRT-AVE-87",
