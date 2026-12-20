@@ -1,39 +1,8 @@
 {
   "start_bankroll": 20.0,
-  "cash": 19.3,
+  "cash": 19.8,
   "halted": false,
-  "open": [
-    {
-      "opened_utc": "2026-12-14T15:01:09+00:00",
-      "mode": "PAPER",
-      "event": "KXNFLGAME-26DEC20BALPIT",
-      "ticker": "KXNFLGAME-26DEC20BALPIT-BAL",
-      "label": "Baltimore Ravens",
-      "side": "yes",
-      "count": 1,
-      "price": 0.41,
-      "fee": 0.02,
-      "cost": 0.43,
-      "q": 0.5,
-      "edge": 0.07,
-      "book": "betfair_ex_eu"
-    },
-    {
-      "opened_utc": "2026-12-14T15:01:09+00:00",
-      "mode": "PAPER",
-      "event": "KXNFLGAME-26DEC20JACHOU",
-      "ticker": "KXNFLGAME-26DEC20JACHOU-HOU",
-      "label": "Houston Texans",
-      "side": "yes",
-      "count": 1,
-      "price": 0.42,
-      "fee": 0.02,
-      "cost": 0.44,
-      "q": 0.5,
-      "edge": 0.06,
-      "book": "betfair_ex_eu"
-    }
-  ],
+  "open": [],
   "closed": [
     {
       "opened_utc": "2026-12-17T21:00:38+00:00",
@@ -72,6 +41,44 @@
       "payout": 0.0,
       "pnl": -0.16,
       "closed_utc": "2026-12-19T01:58:51+00:00"
+    },
+    {
+      "opened_utc": "2026-12-14T15:01:09+00:00",
+      "mode": "PAPER",
+      "event": "KXNFLGAME-26DEC20BALPIT",
+      "ticker": "KXNFLGAME-26DEC20BALPIT-BAL",
+      "label": "Baltimore Ravens",
+      "side": "yes",
+      "count": 1,
+      "price": 0.41,
+      "fee": 0.02,
+      "cost": 0.43,
+      "q": 0.5,
+      "edge": 0.07,
+      "book": "betfair_ex_eu",
+      "result": "scalar",
+      "payout": 0.5,
+      "pnl": 0.07,
+      "closed_utc": "2026-12-20T23:48:13+00:00"
+    },
+    {
+      "opened_utc": "2026-12-14T15:01:09+00:00",
+      "mode": "PAPER",
+      "event": "KXNFLGAME-26DEC20JACHOU",
+      "ticker": "KXNFLGAME-26DEC20JACHOU-HOU",
+      "label": "Houston Texans",
+      "side": "yes",
+      "count": 1,
+      "price": 0.42,
+      "fee": 0.02,
+      "cost": 0.44,
+      "q": 0.5,
+      "edge": 0.06,
+      "book": "betfair_ex_eu",
+      "result": "no",
+      "payout": 0.0,
+      "pnl": -0.44,
+      "closed_utc": "2026-12-20T23:48:14+00:00"
     }
   ]
 }
