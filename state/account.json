@@ -1,18 +1,19 @@
 {
- "updated_utc": "2026-12-20 07:30 UTC",
+ "updated_utc": "2026-12-20 08:00 UTC",
  "cash": 19.68,
- "portfolio_value": 2.87,
- "settled_bets": 42,
+ "portfolio_value": 1.87,
+ "settled_bets": 43,
  "since": "2026-12-12",
- "realized_pnl": 9.3,
+ "realized_pnl": 4.3,
  "realized_before_start": -15.0,
  "realized_by_kind": {
   "sports": -1.0,
   "crypto": 8.23,
-  "weather": 2.05
+  "weather": 2.05,
+  "other": -5.0
  },
  "today_et": "2026-12-20",
- "today_pnl": 0.86,
+ "today_pnl": -4.14,
  "open_positions": [
   {
    "ticker": "KXRT-AVE-87",
@@ -22,11 +23,6 @@
   {
    "ticker": "KXRT-AVE-90",
    "position": 125.0,
-   "exposure": 5.0
-  },
-  {
-   "ticker": "KXTRUTHSOCIAL-26DEC19-B149",
-   "position": 100.0,
    "exposure": 5.0
   }
  ]
