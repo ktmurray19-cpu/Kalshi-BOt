@@ -1,10 +1,10 @@
 # Crypto formula, paper test (no money)
 
-Updated 2026-12-20 12:00 UTC. One pretend 1-contract bet on the formula's better side for every 15-min market the scanner looks at (10 min before close), at the real ask.
+Updated 2026-12-20 12:30 UTC. One pretend 1-contract bet on the formula's better side for every 15-min market the scanner looks at (10 min before close), at the real ask.
 
-- logged 201, settled 199
-- every market: 199 bets, P&L $-5.18 on $97.18 staked (-5.3%), t = -0.77
-- edge >= 0c: 84 bets, P&L $-1.88 on $36.88 staked (-5.1%), t = -0.46
+- logged 237, settled 235
+- every market: 235 bets, P&L $-8.89 on $115.89 staked (-7.7%), t = -1.24
+- edge >= 0c: 97 bets, P&L $-3.25 on $44.25 staked (-7.3%), t = -0.76
 - edge >= 3c: 17 bets, P&L $-2.17 on $7.17 staked (-30.3%), t = -1.04
 - edge >= 5c: 5 bets, P&L $-1.11 on $2.11 staked (-52.6%), t = -0.96
 - BTC, edge >= 3c: 5 bets, P&L $-0.86 on $1.86 staked (-46.2%), t = -0.66
