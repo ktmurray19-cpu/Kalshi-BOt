@@ -1,40 +1,40 @@
 {
  "status": {
   "scout": {
-   "last_run": "2026-12-21 12:50 UTC",
+   "last_run": "2026-12-21 21:37 UTC",
    "state": "ok",
    "note": "Watches Bitcoin, Ethereum and Solana 15-minute markets around the clock, and scans 5,600 reward-paying markets every 6 hours."
   },
   "fore": {
-   "last_run": "2026-12-21 12:50 UTC",
+   "last_run": "2026-12-21 21:37 UTC",
    "state": "warn",
-   "note": "Crypto formula (coin price vs target, blended 50/50 with Kalshi): 27 live bets, 9 won, $+6.70. Too few bets to call it an edge yet. Weather model stays off."
+   "note": "Crypto formula (coin price vs target, blended 50/50 with Kalshi): 27 live bets, 9 won, $+7.04. Too few bets to call it an edge yet. Weather model stays off."
   },
   "exec": {
-   "last_run": "2026-12-21 12:50 UTC",
+   "last_run": "2026-12-21 21:37 UTC",
    "state": "ok",
    "note": "Live: crypto bets only when the edge beats the fee by 3 cents (max $10 a day, stops at -$5 a day), and 0 reward orders resting ($0.00). Weather is paused."
   },
   "treas": {
-   "last_run": "2026-12-21 12:50 UTC",
+   "last_run": "2026-12-21 21:37 UTC",
    "state": "ok",
-   "note": "Kalshi cash $18.15. Settled so far (bot and hand bets): weather $+2.05, crypto $+6.70, rewards pending (paid after each weekly period). Today: $+0.00."
+   "note": "Kalshi cash $18.49. Settled so far (bot and hand bets): weather $+2.05, crypto $+7.04, rewards pending (paid after each weekly period). Today: $-9.62."
   },
   "skep": {
-   "last_run": "2026-12-21 12:50 UTC",
+   "last_run": "2026-12-21 21:37 UTC",
    "state": "warn",
    "note": "Watching the crypto bets: needs about 300 settled bets beating Kalshi by 3%+ before any size-up. Reward orders are a test until the first payout lands."
   }
  },
  "money": {
-  "earned": 2.76,
-  "kalshi_live": 2.76,
+  "earned": -6.85,
+  "kalshi_live": -6.85,
   "weather": 2.05,
-  "crypto": 6.7,
+  "crypto": 7.04,
   "rewards_est_per_day": 0,
   "rewards_paid": 0.0,
-  "kalshi_cash": 18.15,
+  "kalshi_cash": 18.49,
   "lip_live": false,
-  "updated": "2026-12-21 12:50 UTC"
+  "updated": "2026-12-21 21:37 UTC"
  }
 }

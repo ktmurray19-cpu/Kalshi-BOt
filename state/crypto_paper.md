@@ -1,14 +1,14 @@
 # Crypto formula, paper test (no money)
 
-Updated 2026-12-21 12:50 UTC. One pretend 1-contract bet on the formula's better side for every 15-min market the scanner looks at (10 min before close), at the real ask.
+Updated 2026-12-21 21:37 UTC. One pretend 1-contract bet on the formula's better side for every 15-min market the scanner looks at (10 min before close), at the real ask.
 
-- logged 285, settled 283
-- every market: 283 bets, P&L $-4.78 on $140.78 staked (-3.4%), t = -0.61
-- edge >= 0c: 123 bets, P&L $-2.88 on $55.88 staked (-5.2%), t = -0.58
-- edge >= 3c: 25 bets, P&L $-2.28 on $9.28 staked (-24.6%), t = -1.00
+- logged 318, settled 316
+- every market: 316 bets, P&L $-5.20 on $155.20 staked (-3.4%), t = -0.63
+- edge >= 0c: 134 bets, P&L $-3.14 on $59.14 staked (-5.3%), t = -0.61
+- edge >= 3c: 27 bets, P&L $-2.77 on $9.77 staked (-28.4%), t = -1.21
 - edge >= 5c: 9 bets, P&L $-1.67 on $2.67 staked (-62.5%), t = -1.49
 - BTC, edge >= 3c: 7 bets, P&L $-1.22 on $2.22 staked (-55.0%), t = -0.96
-- ETH, edge >= 3c: 10 bets, P&L $-0.98 on $2.98 staked (-32.9%), t = -0.73
-- SOL, edge >= 3c: 8 bets, P&L $-0.08 on $4.08 staked (-2.0%), t = -0.05
+- ETH, edge >= 3c: 11 bets, P&L $-1.23 on $3.23 staked (-38.1%), t = -0.91
+- SOL, edge >= 3c: 9 bets, P&L $-0.32 on $4.32 staked (-7.4%), t = -0.22
 
 Pass mark (HANDOFF scale-up rule): about 300 settled bets at edge >= 3c, +3% or better, t >= 2.
