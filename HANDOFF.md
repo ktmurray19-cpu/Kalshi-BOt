@@ -59,6 +59,12 @@ Kalshi keys live only in GitHub secrets. Never ask for them or paste them.
 - A $5 reward order on Truth Social posts (140-159 this week) filled: we hold 100 YES at 5c, pays $100 if it lands.
 - Hand bets count in `state/account.json` from Dec 12 on (Texas-Georgia -$15 on Dec 5 is listed, not counted).
 
+## ALL TRADING OFF (Dec 21, 10 PM EST)
+
+Crypto scanner disabled after the paper test failed (235 bets, -7.7%; 3c+ edge -30%). Reward orders off
+(live=false). Weather paused. Nothing at risk. Since Dec 12: -$6.85 (crypto +7.04, weather +2.05,
+reward fills -14.96, Giants -1). Turn nothing back on without Tighe's say-so and a new tested edge.
+
 ## Paper test (from Dec 18)
 
 The scanner logs a pretend 1-contract bet on every 15-min market it checks (~270/day) to
