@@ -1,4 +1,4 @@
-# Bot review (2026-12-27 22:28 UTC)
+# Bot review (2026-12-28 06:56 UTC)
 
 **ledger_live.json**: equity $22.03 (start $20.00)
 - open: 0 positions, $0.00 at risk
@@ -22,6 +22,6 @@
 **ledger_sports_paper.json**: equity $19.80 (start $20.00)
 - open: 0 positions, $0.00 at risk
 - closed: 4 trades, won 2, realised P&L $-0.20
-- 792 settled of 846 priced team-markets
-- sharp-book Brier 0.2004 vs Kalshi Brier 0.1966
+- 830 settled of 846 priced team-markets
+- sharp-book Brier 0.2014 vs Kalshi Brier 0.1978
 - average gap between sharp odds and Kalshi: 1.5 points (Kalshi's fee is ~1.75 points at 50 cents)
