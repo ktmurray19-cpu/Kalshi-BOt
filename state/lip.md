@@ -1,6 +1,6 @@
 # Getting paid to leave waiting orders (Kalshi liquidity rewards)
 
-Last run 2026-12-31T09:10:14 UTC. Mode: plan only, no orders sent. Cash on Kalshi: $10.00.
+Last run 2026-12-31T17:27:46 UTC. Mode: plan only, no orders sent. Cash on Kalshi: $10.00.
 
 - orders resting now: 0, cash reserved $0.00
 - estimated rewards if the books stay as they are: $0.00/day
@@ -12,14 +12,14 @@ Last run 2026-12-31T09:10:14 UTC. Mode: plan only, no orders sent. Cash on Kalsh
 
 Next best candidates:
 
-- KXHORMUZWEEKLY-27JAN03-T50 yes @ 0.01: $16.67/day
-- KXSUEZWEEKLY-27JAN03-T350 yes @ 0.01: $14.60/day
-- KXHORMUZPEAK-27JAN03-T14 yes @ 0.01: $12.94/day
-- KXHORMUZPEAK-27JAN03-T6 no @ 0.01: $12.10/day
-- KXHORMUZWEEKLY-27JAN03-T40 yes @ 0.01: $10.65/day
-- KXINTCEARN-Q42026-15JAN27 yes @ 0.01: $8.59/day
-- KXUBEREARN-Q42026-22JAN27 yes @ 0.01: $8.38/day
-- KXSILVERHIT-31DEC272359-40D25V43D5-YES yes @ 0.01: $7.93/day
+- KXRT-PEN-25 yes @ 0.01: $7.78/day
+- KXSUEZWEEKLY-27JAN03-T350 yes @ 0.01: $6.70/day
+- KXHORMUZWEEKLY-27JAN03-T5 no @ 0.02: $4.86/day
+- KXBRENTHIT-31DEC272359-86V89-YES yes @ 0.01: $4.58/day
+- KXGOLDHIT-31DEC272359-3560V3640-YES no @ 0.01: $4.53/day
+- KXRT-ANIF-85 yes @ 0.07: $4.26/day
+- KXDISEARN-Q12027-26FEB27 yes @ 0.01: $4.25/day
+- KXRT-PEN-5 no @ 0.08: $4.12/day
 
 Filled (held to settlement):
 
