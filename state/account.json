@@ -1,5 +1,5 @@
 {
- "updated_utc": "2027-01-02 01:29 UTC",
+ "updated_utc": "2027-01-02 08:19 UTC",
  "cash": 0.49,
  "portfolio_value": 0.0,
  "settled_bets": 57,
@@ -12,7 +12,7 @@
   "weather": 2.05,
   "other": -14.96
  },
- "today_et": "2027-01-01",
- "today_pnl": -13.0,
+ "today_et": "2027-01-02",
+ "today_pnl": 0,
  "open_positions": []
 }
